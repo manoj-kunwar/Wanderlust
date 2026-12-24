@@ -38,9 +38,20 @@ const adminRouter = require("./routes/admin.js");
 const dbUrl = process.env.ATLASDB_URL || "mongodb://127.0.0.1:27017/wanderlust";
 
 // Connect DB
+let dbErrorInfo = null;
 main()
   .then(() => console.log("Connected to MongoDB Wanderlust Database"))
-  .catch(err => console.log("Database connection error:", err));
+  .catch(err => {
+    dbErrorInfo = {
+      name: (err && err.name) || "Error",
+      code: (err && (err.code || (err.reason && err.reason.code))) || null,
+    };
+    // Never log the raw connection string (it contains credentials).
+    const safeMessage = err && err.message
+      ? String(err.message).replace(/mongodb(\+srv)?:\/\/[^\s"']+/gi, "mongodb://<redacted>")
+      : String(err);
+    console.log("Database connection error:", safeMessage);
+  });
 
 async function main() {
   await mongoose.connect(dbUrl);
@@ -56,6 +67,33 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "/public")));
+
+// Health check (Render / uptime monitors). Reports connection state only — never secrets.
+app.get("/healthz", (req, res) => {
+  const states = ["disconnected", "connected", "connecting", "disconnecting"];
+  const database = states[mongoose.connection.readyState] || "unknown";
+  const healthy = database === "connected";
+  const atlasConfigured = Boolean((process.env.ATLASDB_URL || "").trim());
+  const cloudinaryConfigured =
+    Boolean(process.env.CLOUD_NAME || process.env.CLOUDINARY_CLOUD_NAME) &&
+    Boolean(process.env.CLOUD_API_KEY || process.env.CLOUDINARY_KEY) &&
+    Boolean(process.env.CLOUD_API_SECRET || process.env.CLOUDINARY_SECRET);
+
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? "ok" : "degraded",
+    database,
+    config: {
+      ATLASDB_URL: atlasConfigured,
+      SESSION_SECRET: Boolean((process.env.SESSION_SECRET || "").trim()),
+      CLOUDINARY: cloudinaryConfigured,
+      MAP_TOKEN: Boolean((process.env.MAP_TOKEN || "").trim()),
+      AI_API_KEY: Boolean(process.env.AI_API_KEY || process.env.GEMINI_API_KEY),
+    },
+    ...(healthy ? {} : {
+      error: atlasConfigured ? (dbErrorInfo || { name: "ConnectionPending" }) : { name: "MissingAtlasDbUrl" },
+    }),
+  });
+});
 
 // Session store
 const store = MongoStore.create({
