@@ -33,22 +33,23 @@ async function getRecommendations(user) {
             category: { $in: targetCategories },
             status: "active"
         })
-            .populate("reviews")
-            .limit(8);
+            .populate({ path: "reviews", select: "rating" })
+            .limit(8)
+            .lean();
 
         reason = `Curated for your ${user.travelPersonality.join(" & ")} Travel Style`;
     }
 
     // Fallback or supplement with user's past booking locations
     if (user && recommendations.length < 4) {
-        const pastBookings = await Booking.find({ user: user._id }).populate("listing").limit(3);
+        const pastBookings = await Booking.find({ user: user._id }).populate("listing").limit(3).lean();
         if (pastBookings.length > 0) {
             const locations = pastBookings.map(b => b.listing?.location).filter(Boolean);
             if (locations.length > 0) {
                 const similarListings = await Listing.find({
                     location: { $in: locations },
                     status: "active"
-                }).populate("reviews").limit(4);
+                }).populate({ path: "reviews", select: "rating" }).limit(4).lean();
 
                 recommendations = [...recommendations, ...similarListings];
                 reason = `Because you previously booked stays in ${locations[0]}`;
@@ -59,9 +60,10 @@ async function getRecommendations(user) {
     // Default high-rated stays
     if (recommendations.length === 0) {
         recommendations = await Listing.find({ status: "active" })
-            .populate("reviews")
+            .populate({ path: "reviews", select: "rating" })
             .sort({ "reviews.length": -1, createdAt: -1 })
-            .limit(8);
+            .limit(8)
+            .lean();
         reason = "Trending Stays Loved by Travelers";
     }
 
@@ -81,9 +83,10 @@ async function getRecommendations(user) {
 
 async function getSustainableStays() {
     return await Listing.find({ ecoScore: { $gte: 75 }, status: "active" })
-        .populate("reviews")
+        .populate({ path: "reviews", select: "rating" })
         .sort({ ecoScore: -1 })
-        .limit(6);
+        .limit(6)
+        .lean();
 }
 
 module.exports = {

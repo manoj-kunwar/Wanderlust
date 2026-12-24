@@ -26,7 +26,7 @@
 
             <div class="detail-section" style="padding-top:.2rem;">
               <span class="detail-label">01 — The essentials</span>
-              <h3 class="mb-3">Basic information</h3>
+              <h2 class="h3 mb-3">Basic information</h2>
 
               <div class="mb-3">
                 <label class="form-label" for="eTitle">Listing title <span class="text-danger">*</span></label>
@@ -58,7 +58,7 @@
 
             <div class="detail-section">
               <span class="detail-label">02 — Where it is</span>
-              <h3 class="mb-3">Location</h3>
+              <h2 class="h3 mb-3">Location</h2>
               <div class="row g-3">
                 <div class="col-md-6">
                   <label class="form-label" for="eLoc">Location / city <span class="text-danger">*</span></label>
@@ -74,7 +74,7 @@
 
             <div class="detail-section">
               <span class="detail-label">03 — Space &amp; capacity</span>
-              <h3 class="mb-3">How many can it host?</h3>
+              <h2 class="h3 mb-3">How many can it host?</h2>
               <div class="row g-3">
                 <div class="col-6 col-md-3">
                   <label class="form-label" for="eGuests">Max guests</label>
@@ -97,7 +97,7 @@
 
             <div class="detail-section">
               <span class="detail-label">04 — Comforts</span>
-              <h3 class="mb-3">Amenities offered</h3>
+              <h2 class="h3 mb-3">Amenities offered</h2>
               <div class="row row-cols-2 row-cols-md-4 g-2">
                 <% const _curAms = listing.amenities || []; %>
                 <% const _items = [['Wifi','Wifi'],['Kitchen','Kitchen'],['Free parking','Free parking'],['Air conditioning','Air conditioning'],['Pool','Pool'],['Dedicated workspace','Workspace'],['TV','TV'],['Pet friendly','Pet friendly']]; %>
@@ -117,10 +117,10 @@
 
             <div class="detail-section">
               <span class="detail-label">05 — First impressions</span>
-              <h3 class="mb-3">Cover photo</h3>
+              <h2 class="h3 mb-3">Cover photo</h2>
               <div class="row g-3 align-items-center">
                 <div class="col-sm-5">
-                  <img src="<%= originalImageUrl %>" alt="Current photo of <%= listing.title %>" class="w-100 rounded-4 border" style="height: 170px; object-fit: cover;">
+                  <img src="<%= originalImageUrl %>" alt="Current photo of <%= listing.title %>" class="w-100 rounded-4 border" style="height: 170px; object-fit: cover;" loading="lazy" decoding="async">
                 </div>
                 <div class="col-sm-7">
                   <label class="form-label" for="eImage">Replace photo <span class="text-muted fw-normal">(optional)</span></label>
@@ -132,7 +132,7 @@
 
             <div class="detail-section" style="padding-bottom:.2rem;">
               <span class="detail-label">06 — Travel lightly</span>
-              <h3 class="mb-3">Sustainability &amp; policies</h3>
+              <h2 class="h3 mb-3">Sustainability &amp; policies</h2>
               <div class="row g-3">
                 <div class="col-md-5">
                   <label class="form-label" for="eEco">Eco score (0–100)</label>
@@ -156,7 +156,7 @@
         <div class="col-lg-4">
           <div class="booking-widget-card" style="position: sticky; top: 100px;">
             <span class="eyebrow" style="margin-bottom:.5rem;">Save your changes</span>
-            <h3 class="mb-2" style="font-size: 1.5rem;">Ready when you are</h3>
+            <h2 class="h3 mb-2" style="font-size: 1.5rem;">Ready when you are</h2>
             <p class="text-muted small mb-3">Updates go live as soon as you save, and existing confirmed bookings stay untouched.</p>
             <button type="submit" class="btn-primary-wander w-100 py-3"><i class="fa-solid fa-check"></i> Save changes</button>
             <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark w-100 mt-2">Cancel</a>

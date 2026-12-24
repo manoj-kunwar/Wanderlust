@@ -5,6 +5,7 @@
   const _img = (experience.image && experience.image.url) ? experience.image.url : 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1600&q=80';
   const _cat = (experience.category || 'experience').replace(/-/g, ' ');
   const _included = Array.isArray(experience.included) ? experience.included : [];
+  const _heroImg = responsiveImage(_img, { widths: [640, 960, 1400], sizes: '(max-width: 991px) 100vw, 960px', quality: 68 });
 %>
 
 <section class="pt-4 pt-lg-5 pb-5">
@@ -43,7 +44,7 @@
 
     <!-- Hero image -->
     <div class="gallery-hero mb-4 mb-lg-5">
-      <img src="<%= _img %>" alt="<%= experience.title %> in <%= experience.location %>" fetchpriority="high">
+      <img src="<%= _heroImg.src %>" srcset="<%= _heroImg.srcset %>" sizes="<%= _heroImg.sizes %>" width="1400" height="900" alt="<%= experience.title %> in <%= experience.location %>" fetchpriority="high" decoding="async">
       <div class="gallery-badges">
         <span class="badge-eco"><i class="fa-solid fa-ticket me-1"></i><%= _cat %></span>
         <span class="badge-verified"><i class="fa-regular fa-clock me-1"></i><%= experience.duration %></span>
@@ -66,14 +67,14 @@
 
           <div class="detail-section">
             <span class="detail-label">The experience</span>
-            <h3 class="mb-3">What you'll do</h3>
+            <h2 class="h3 mb-3">What you'll do</h2>
             <p class="mb-0" style="line-height: 1.85; white-space: pre-line; color: var(--ink-soft); font-size: .96rem;"><%= experience.description %></p>
           </div>
 
           <% if (_included.length) { %>
           <div class="detail-section">
             <span class="detail-label">On us</span>
-            <h3 class="mb-3">What's included</h3>
+            <h2 class="h3 mb-3">What's included</h2>
             <div class="row row-cols-1 row-cols-sm-2 g-2">
               <% for (let item of _included) { %>
                 <div class="col">
@@ -94,12 +95,12 @@
                 <span class="wl-avatar wl-avatar--lg wl-avatar--terracotta"><%= _host ? _host.username.charAt(0).toUpperCase() : 'W' %></span>
                 <div>
                   <span class="detail-label mb-1">Hosted by</span>
-                  <h3 class="mb-0">
+                  <div class="host-name">
                     <%= _host ? _host.username : 'Wanderlust Expert' %>
                     <% if (_host && _host.isVerifiedHost) { %>
                       <span class="badge-verified align-middle ms-1" style="font-size:.68rem;" title="Verified Host">✓ Verified host</span>
                     <% } %>
-                  </h3>
+                  </div>
                   <div class="text-muted small mt-1">Certified local professional passionate about sharing authentic experiences.</div>
                 </div>
               </div>
@@ -117,29 +118,29 @@
 
           <div class="detail-section">
             <span class="detail-label">Plan ahead</span>
-            <h3 class="mb-3">Good to know</h3>
+            <h2 class="h3 mb-3">Good to know</h2>
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="policy-tile h-100">
-                  <h6><i class="fa-solid fa-clock me-1"></i> Duration</h6>
+                  <h3 class="policy-title"><i class="fa-solid fa-clock me-1"></i> Duration</h3>
                   <ul class="mb-0"><li><%= experience.duration %></li></ul>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="policy-tile h-100">
-                  <h6><i class="fa-solid fa-user-group me-1"></i> Group size</h6>
+                  <h3 class="policy-title"><i class="fa-solid fa-user-group me-1"></i> Group size</h3>
                   <ul class="mb-0"><li>Small group of up to <%= experience.capacity %> guests</li></ul>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="policy-tile h-100">
-                  <h6><i class="fa-solid fa-location-dot me-1"></i> Meeting point</h6>
+                  <h3 class="policy-title"><i class="fa-solid fa-location-dot me-1"></i> Meeting point</h3>
                   <ul class="mb-0"><li><%= experience.location %>, <%= experience.country %></li></ul>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="policy-tile h-100">
-                  <h6><i class="fa-solid fa-shield-halved me-1"></i> Book with confidence</h6>
+                  <h3 class="policy-title"><i class="fa-solid fa-shield-halved me-1"></i> Book with confidence</h3>
                   <ul class="mb-0"><li>Led by a certified local host</li><li>Instant confirmation on booking</li></ul>
                 </div>
               </div>
@@ -159,7 +160,7 @@
 
         <div class="detail-card mt-4">
           <span class="detail-label">Keep exploring</span>
-          <h3 class="mb-2">Build a trip around this experience</h3>
+          <h2 class="h3 mb-2">Build a trip around this experience</h2>
           <p class="text-muted small mb-3" style="max-width: 520px;">Pair this activity with a stay nearby and a day-by-day plan shaped around your dates and budget.</p>
           <div class="d-flex gap-2 flex-wrap">
             <a href="/listings?search=<%= encodeURIComponent(experience.location) %>" class="btn btn-dark"><i class="fa-solid fa-house-chimney"></i> Stays in <%= experience.location %></a>

@@ -7,7 +7,7 @@
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-semibold">
         <i class="fa-solid fa-calendar-check me-1"></i> RESERVATIONS
       </span>
-      <h2 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Host Bookings</h2>
+      <h1 class="h2 fw-bold mb-1" style="letter-spacing: -0.5px;">Host Bookings</h1>
       <p class="text-muted small mb-0">Track all guest reservations across your stays and hosted experiences.</p>
     </div>
     <a href="/host/dashboard" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-semibold">
@@ -36,7 +36,7 @@
       <% if (stayBookings.length === 0) { %>
         <div class="card border-0 rounded-4 p-5 text-center shadow-sm bg-white">
           <i class="fa-regular fa-calendar-xmark fs-1 text-secondary mb-3"></i>
-          <h5>No bookings yet.</h5>
+          <h2 class="h5">No bookings yet.</h2>
           <p class="text-muted small mb-0">When travelers reserve your properties, their bookings will appear here.</p>
         </div>
       <% } else { %>
@@ -60,7 +60,7 @@
                     <td class="ps-4">
                       <div class="d-flex align-items-center gap-2">
                         <% if (b.listing && b.listing.image && b.listing.image.url) { %>
-                          <img src="<%= b.listing.image.url %>" alt="" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;">
+                          <img src="<%= b.listing.image.url %>" alt="" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;" loading="lazy" decoding="async">
                         <% } %>
                         <div>
                           <div class="fw-bold text-truncate" style="max-width: 180px;"><%= b.listing ? b.listing.title : 'Listing' %></div>
@@ -102,7 +102,7 @@
       <% if (expBookings.length === 0) { %>
         <div class="card border-0 rounded-4 p-5 text-center shadow-sm bg-white">
           <i class="fa-solid fa-ticket fs-1 text-secondary mb-3"></i>
-          <h5>No bookings yet.</h5>
+          <h2 class="h5">No bookings yet.</h2>
           <p class="text-muted small mb-0">Bookings for your local activities and tours will appear here.</p>
         </div>
       <% } else { %>

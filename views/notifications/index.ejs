@@ -6,7 +6,7 @@
 
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
         <div>
-          <h2 class="fw-bold mb-1">Notifications</h2>
+          <h1 class="h2 fw-bold mb-1">Notifications</h1>
           <p class="text-muted small mb-0">Stay updated on your reservations, host replies, and journey alerts.</p>
         </div>
         <% if (notifications && notifications.length > 0) { %>
@@ -24,7 +24,7 @@
       <% if (!notifications || notifications.length === 0) { %>
         <div class="empty-state">
           <div class="empty-state-icon">🔔</div>
-          <h4 class="fw-bold mb-2">No notifications.</h4>
+          <h2 class="h4 fw-bold mb-2">No notifications.</h2>
           <p class="text-muted small">You're all caught up! Updates regarding your bookings and messages will appear here.</p>
         </div>
       <% } else { %>

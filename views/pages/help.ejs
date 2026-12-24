@@ -40,6 +40,7 @@
     </div>
 
     <!-- Help topics -->
+    <h2 class="visually-hidden">Browse help topics</h2>
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4 mb-5" id="helpCards">
       <% _helpTopics.forEach(function(t) { %>
         <div class="col help-card" data-topic="<%= t.topic %>">
@@ -89,7 +90,7 @@
       empty.id = 'helpNoResults';
       empty.className = 'empty-state';
       empty.style.gridColumn = '1 / -1';
-      empty.innerHTML = '<div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div><h4>No topics match that search</h4><p class="text-muted mb-0">Try a shorter keyword, or reach the support team below.</p>';
+      empty.innerHTML = '<div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div><h3>No topics match that search</h3><p class="text-muted mb-0">Try a shorter keyword, or reach the support team below.</p>';
       document.getElementById('helpCards').appendChild(empty);
     }
     empty.style.display = visible === 0 ? '' : 'none';

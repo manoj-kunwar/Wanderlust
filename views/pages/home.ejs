@@ -13,6 +13,19 @@
   const _heroTitle = (_featuredStay && _featuredStay.title) || 'Anjuna, Goa';
   const _heroLoc = (_featuredStay && `${_featuredStay.location}, ${_featuredStay.country}`) || 'Goa, India';
   const _heroEco = (_featuredStay && _featuredStay.ecoScore) || 80;
+  const _heroImg = responsiveImage(_heroMain, {
+    widths: [480, 800, 1200],
+    sizes: '(max-width: 991px) 92vw, 46vw',
+    quality: 64
+  });
+  const _heroSubImg = responsiveImage(_heroSub, {
+    widths: [320, 480, 640],
+    sizes: '(max-width: 991px) 36vw, 22vw',
+    quality: 60
+  });
+  const _cardSizes = (typeof cardImageSizes !== 'undefined' && cardImageSizes)
+    ? cardImageSizes
+    : '(max-width: 575px) 92vw, (max-width: 991px) 46vw, 380px';
 
   const _destinations = [
     { name: 'Goa', country: 'India', tagline: 'Sun-drenched beaches & Portuguese villas', image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1000&q=80', cls: 'dest-card--lg' },
@@ -66,7 +79,7 @@
           <span class="hero-spark hero-spark--2"><i class="fa-solid fa-location-dot"></i></span>
 
           <div class="hero-photo hero-photo--main">
-            <img src="<%= _heroMain %>" alt="<%= _heroTitle %> — <%= _heroLoc %>" fetchpriority="high">
+            <img src="<%= _heroImg.src %>" srcset="<%= _heroImg.srcset %>" sizes="<%= _heroImg.sizes %>" width="800" height="600" alt="<%= _heroTitle %> — <%= _heroLoc %>" fetchpriority="high" decoding="async">
             <div class="hero-photo-caption">
               <span>Featured stay</span>
               <strong><%= _heroTitle %></strong>
@@ -74,7 +87,7 @@
           </div>
 
           <div class="hero-photo hero-photo--sub">
-            <img src="<%= _heroSub %>" alt="Travel experience preview" loading="lazy">
+            <img src="<%= _heroSubImg.src %>" srcset="<%= _heroSubImg.srcset %>" sizes="<%= _heroSubImg.sizes %>" width="480" height="360" alt="Travel experience preview" loading="lazy" decoding="async">
           </div>
 
           <div class="hero-float hero-float--eco">
@@ -157,9 +170,9 @@
     </div>
 
     <div class="dest-grid" data-reveal>
-      <% _destinations.forEach(function(d) { %>
+      <% _destinations.forEach(function(d) { const _dImg = responsiveImage(d.image, { widths: [320, 480, 640], sizes: '(max-width: 575px) 44vw, (max-width: 991px) 30vw, 18vw', quality: 58 }); %>
         <a href="/listings?search=<%= encodeURIComponent(d.name) %>" class="dest-card <%= d.cls || '' %>">
-          <img src="<%= d.image %>" alt="<%= d.name %>, <%= d.country %>" loading="lazy">
+          <img src="<%= _dImg.src %>" srcset="<%= _dImg.srcset %>" sizes="<%= _dImg.sizes %>" alt="<%= d.name %>, <%= d.country %>" loading="lazy" decoding="async">
           <div>
             <div class="dest-card-country"><%= d.country %></div>
             <div class="dest-card-name"><%= d.name %></div>
@@ -237,19 +250,19 @@
       <div class="step-card">
         <span class="step-icon"><i class="fa-solid fa-house-chimney-window"></i></span>
         <div class="step-num">01</div>
-        <h4>Find a stay you'll remember</h4>
+        <h3 class="h4">Find a stay you'll remember</h3>
         <p>Filter by destination, dates, budget, amenities and eco-score. Every verified home shows honest reviews from real guests.</p>
       </div>
       <div class="step-card">
         <span class="step-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
         <div class="step-num">02</div>
-        <h4>Shape the trip with AI</h4>
+        <h3 class="h4">Shape the trip with AI</h3>
         <p>Share your dates, budget and interests. Our planner builds a day-by-day itinerary with real stays, activities and a live budget view.</p>
       </div>
       <div class="step-card">
         <span class="step-icon"><i class="fa-solid fa-suitcase-rolling"></i></span>
         <div class="step-num">03</div>
-        <h4>Book, collaborate &amp; go</h4>
+        <h3 class="h4">Book, collaborate &amp; go</h3>
         <p>Reserve instantly, invite travel companions to vote on plans, message your host and keep every booking in one tidy dashboard.</p>
       </div>
     </div>
@@ -309,9 +322,9 @@
         </div>
         <div class="col-lg-7">
           <div class="d-flex flex-column gap-3">
-            <% _eco.slice(0, 3).forEach(function(listing) { %>
+            <% _eco.slice(0, 3).forEach(function(listing) { const _ecoImg = responsiveImage((listing.image && listing.image.url) ? listing.image.url : _heroMain, { widths: [120, 208, 312], sizes: '(max-width: 575px) 78px, 104px', quality: 55 }); %>
               <a href="/listings/<%= listing._id %>" class="eco-mini">
-                <img src="<%= listing.image && listing.image.url ? listing.image.url : _heroMain %>" alt="<%= listing.title %>" loading="lazy">
+                <img src="<%= _ecoImg.src %>" srcset="<%= _ecoImg.srcset %>" sizes="<%= _ecoImg.sizes %>" alt="<%= listing.title %>" loading="lazy" decoding="async">
                 <div class="flex-grow-1 min-w-0">
                   <div class="eco-mini-title"><%= listing.title %></div>
                   <div class="eco-mini-loc"><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></div>

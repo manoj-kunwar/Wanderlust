@@ -10,7 +10,7 @@
              style="width: 64px; height: 64px; font-size: 1.8rem;">
           <i class="fa-solid fa-check"></i>
         </div>
-        <h2 class="fw-bold mb-1">Reservation Confirmed!</h2>
+        <h1 class="h2 fw-bold mb-1">Reservation Confirmed!</h1>
         <p class="text-muted">Booking Reference: <span class="badge bg-light text-dark border">#<%= booking._id.toString().substring(18).toUpperCase() %></span></p>
       </div>
 
@@ -20,7 +20,7 @@
         <!-- Header Image & Listing Title -->
         <div class="row g-0">
           <div class="col-md-5">
-            <img src="<%= booking.listing.image.url %>" alt="<%= booking.listing.title %>" class="w-100 h-100 object-fit-cover" style="min-height: 220px;">
+            <img src="<%= booking.listing.image.url %>" alt="<%= booking.listing.title %>" class="w-100 h-100 object-fit-cover" style="min-height: 220px;" loading="lazy" decoding="async">
           </div>
           <div class="col-md-7 p-4 d-flex flex-column justify-content-between">
             <div>
@@ -28,7 +28,7 @@
                 <span class="badge-eco">🌱 Verified Eco Stay</span>
                 <span class="badge text-bg-light border text-uppercase" style="font-size:0.65rem;"><%= booking.listing.category %></span>
               </div>
-              <h4 class="fw-bold mb-1"><%= booking.listing.title %></h4>
+              <h2 class="h4 fw-bold mb-1"><%= booking.listing.title %></h2>
               <p class="text-muted small mb-3"><i class="fa-solid fa-location-dot me-1 text-danger"></i><%= booking.listing.location %>, <%= booking.listing.country %></p>
             </div>
 
@@ -60,7 +60,7 @@
 
         <!-- Financial Breakdown -->
         <div class="p-4 border-top">
-          <h6 class="fw-bold mb-3">Price Summary</h6>
+          <h2 class="h6 fw-bold mb-3">Price Summary</h2>
           <div class="d-flex justify-content-between small text-muted mb-2">
             <span>₹<%= booking.pricePerNight.toLocaleString("en-IN") %> × <%= booking.nights %> night<%= booking.nights === 1 ? '' : 's' %></span>
             <span>₹<%= booking.subtotal.toLocaleString("en-IN") %></span>

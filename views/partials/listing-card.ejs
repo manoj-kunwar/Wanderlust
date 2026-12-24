@@ -6,11 +6,15 @@
   const _avgRating = _validReviews.length ? (_validReviews.reduce((s, r) => s + Number(r.rating), 0) / _validReviews.length).toFixed(1) : null;
   const _img = (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80';
   const _cat = (listing.category || 'stay').replace(/-/g, ' ');
+  const _sizes = (typeof cardImageSizes !== 'undefined' && cardImageSizes)
+    ? cardImageSizes
+    : '(max-width: 575px) 92vw, (max-width: 991px) 46vw, 380px';
+  const _imgObj = responsiveImage(_img, { widths: [400, 640, 960], sizes: _sizes, quality: 62 });
 %>
 <article class="stay-card">
   <div class="stay-media">
     <a href="/listings/<%= listing._id %>" aria-label="View <%= listing.title %>">
-      <img src="<%= _img %>" alt="<%= listing.title %>" loading="lazy">
+      <img src="<%= _imgObj.src %>" srcset="<%= _imgObj.srcset %>" sizes="<%= _imgObj.sizes %>" width="640" height="480" alt="<%= listing.title %>" loading="lazy" decoding="async">
     </a>
 
     <div class="stay-media-top">

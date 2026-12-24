@@ -78,7 +78,7 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h4>User accounts</h4>
+              <h2 class="h4">User accounts</h2>
               <div class="text-muted small">Suspend or reinstate travelers and hosts. Administrators cannot be suspended.</div>
             </div>
             <span class="badge badge-soft"><%= users.length %> shown</span>
@@ -134,7 +134,7 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h4>Listing moderation</h4>
+              <h2 class="h4">Listing moderation</h2>
               <div class="text-muted small">Verify trusted homes or remove listings that break platform standards.</div>
             </div>
             <span class="badge badge-soft"><%= listings.length %> shown</span>
@@ -152,7 +152,7 @@
                     <tr>
                       <td>
                         <a href="/listings/<%= l._id %>" class="fw-bold text-dark text-decoration-none d-inline-flex align-items-center gap-2">
-                          <img src="<%= l.image && l.image.url ? l.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=200&q=60' %>" alt="" width="46" height="40" style="object-fit:cover;border-radius:10px;">
+                          <img src="<%= l.image && l.image.url ? l.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=200&q=60' %>" alt="" width="46" height="40" style="object-fit:cover;border-radius:10px;" loading="lazy" decoding="async">
                           <span><%= l.title %></span>
                         </a>
                       </td>
@@ -192,7 +192,7 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h4>Review moderation</h4>
+              <h2 class="h4">Review moderation</h2>
               <div class="text-muted small">Remove reviews that violate community guidelines.</div>
             </div>
             <span class="badge badge-soft"><%= reviews.length %> shown</span>
@@ -231,7 +231,7 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h4>Recent bookings</h4>
+              <h2 class="h4">Recent bookings</h2>
               <div class="text-muted small">The latest reservations made on the platform.</div>
             </div>
             <span class="badge badge-soft"><%= recentBookings.length %> shown</span>

@@ -2,6 +2,7 @@ const Listing = require("../models/listing");
 const Booking = require("../models/booking");
 const Wishlist = require("../models/wishlist");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+const { responsiveImage } = require("../utils/images");
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mapToken ? mbxGeocoding({ accessToken: mapToken }) : null;
 
@@ -91,9 +92,17 @@ module.exports.index = async (req, res) => {
     else if (sort === "price-high") sortOption = { price: -1 };
     else if (sort === "eco") sortOption = { ecoScore: -1 };
 
-    let allListings = await Listing.find(filter)
-        .populate("reviews")
-        .sort(sortOption);
+    // Fetch listings and the visitor's wishlist in parallel. Only review ratings
+    // are needed by the cards, and lean documents avoid Mongoose hydration cost.
+    const [listingsResult, wishlists] = await Promise.all([
+        Listing.find(filter)
+            .populate({ path: "reviews", select: "rating" })
+            .sort(sortOption)
+            .lean(),
+        req.user ? Wishlist.find({ user: req.user._id }).lean() : Promise.resolve([]),
+    ]);
+
+    let allListings = listingsResult;
 
     // Min rating filter in memory if specified
     if (minRating && Number(minRating) > 0) {
@@ -105,13 +114,10 @@ module.exports.index = async (req, res) => {
     }
 
     // User's wishlisted listing IDs
-    let userWishlistIds = [];
-    if (req.user) {
-        const wishlists = await Wishlist.find({ user: req.user._id });
-        wishlists.forEach(w => {
-            w.listings.forEach(lId => userWishlistIds.push(lId.toString()));
-        });
-    }
+    const userWishlistIds = [];
+    wishlists.forEach(w => {
+        (w.listings || []).forEach(lId => userWishlistIds.push(lId.toString()));
+    });
 
     res.render("listings/index", {
         allListings,
@@ -129,12 +135,30 @@ module.exports.renderNewForm = (req, res) => {
 module.exports.showListing = async (req, res) => {
     let { id } = req.params;
 
-    const listing = await Listing.findById(id)
-        .populate({
-            path: "reviews",
-            populate: { path: "author" },
-        })
-        .populate("owner");
+    // One parallel round-trip for the listing + booking/review/wishlist context.
+    const [listing, confirmedBookings, existingBooking, wishlistItem] = await Promise.all([
+        Listing.findById(id)
+            .populate({
+                path: "reviews",
+                populate: { path: "author" },
+            })
+            .populate("owner")
+            .lean(),
+        Booking.find({
+            listing: id,
+            status: "confirmed",
+            checkOut: { $gte: new Date() }
+        }).select("checkIn checkOut").lean(),
+        req.user ? Booking.exists({
+            user: req.user._id,
+            listing: id,
+            status: { $in: ["confirmed", "completed"] },
+        }) : Promise.resolve(false),
+        req.user ? Wishlist.exists({
+            user: req.user._id,
+            listings: id,
+        }) : Promise.resolve(false),
+    ]);
 
     if (!listing) {
         req.flash("error", "The listing you requested does not exist!");
@@ -142,30 +166,8 @@ module.exports.showListing = async (req, res) => {
     }
 
     // Check if current user has a verified completed stay to allow verified review
-    let hasCompletedStay = false;
-    let isWishlisted = false;
-
-    if (req.user) {
-        const booking = await Booking.findOne({
-            user: req.user._id,
-            listing: listing._id,
-            status: { $in: ["confirmed", "completed"] },
-        });
-        if (booking) hasCompletedStay = true;
-
-        const wishlistItem = await Wishlist.findOne({
-            user: req.user._id,
-            listings: listing._id,
-        });
-        if (wishlistItem) isWishlisted = true;
-    }
-
-    // Fetch existing confirmed bookings for date-picker disabling
-    const confirmedBookings = await Booking.find({
-        listing: listing._id,
-        status: "confirmed",
-        checkOut: { $gte: new Date() }
-    }).select("checkIn checkOut");
+    const hasCompletedStay = Boolean(existingBooking);
+    const isWishlisted = Boolean(wishlistItem);
 
     // Calculate rating breakdown
     let ratingBreakdown = {
@@ -237,13 +239,23 @@ module.exports.showListing = async (req, res) => {
         ratingBreakdown.accuracy = countAcc > 0 ? (sumAcc / countAcc).toFixed(1) : 0;
     }
 
+    const heroUrl = (listing.image && listing.image.url)
+        ? listing.image.url
+        : "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80";
+    res.locals.preloadImage = responsiveImage(heroUrl, {
+        widths: [640, 960, 1400],
+        sizes: "(max-width: 991px) 100vw, 960px",
+        quality: 68,
+    });
+
     res.render("listings/show", {
         listing,
         mapToken: process.env.MAP_TOKEN || "",
         hasCompletedStay,
         isWishlisted,
         confirmedBookings,
-        ratingBreakdown
+        ratingBreakdown,
+        needsRatingCss: true
     });
 };
 

@@ -8,9 +8,9 @@
         <i class="fa-solid fa-arrow-left me-1"></i> Back to Help Centre
       </a>
 
-      <h2 class="fw-bold mb-2">
-        <i class="fa-solid fa-shield-halved me-2" style="color:#d9552f;"></i>Safety & Security
-      </h2>
+      <h1 class="h2 fw-bold mb-2">
+        <i class="fa-solid fa-shield-halved me-2" style="color:#b8431f;"></i>Safety & Security
+      </h1>
       <p class="text-muted mb-4">Your safety is our top priority. Learn how we keep you protected.</p>
 
       <!-- Safety tips cards -->
@@ -19,14 +19,14 @@
           ['fa-lock',          'Secure account',    'Use a strong password and never share your login details with anyone.'],
           ['fa-eye-slash',     'Privacy first',     'Your personal information is never shared with other users without your consent.'],
           ['fa-triangle-exclamation', 'Report issues', 'Report any suspicious activity or listings immediately using the report feature.'],
-          ['fa-shield-check',  'Verified listings', 'Look for verified badges on listings for an extra layer of trust and safety.'],
+          ['fa-shield-halved',  'Verified listings', 'Look for verified badges on listings for an extra layer of trust and safety.'],
         ].forEach(([icon, title, desc]) => { %>
           <div class="col-md-6">
             <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
               <div class="d-flex gap-3 align-items-start">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width:44px; height:44px; background:#fff4f4;">
-                  <i class="fa-solid <%= icon %>" style="color:#d9552f;"></i>
+                  <i class="fa-solid <%= icon %>" style="color:#b8431f;"></i>
                 </div>
                 <div>
                   <div class="fw-bold mb-1" style="font-size:0.95rem;"><%= title %></div>
@@ -39,7 +39,7 @@
       </div>
 
       <!-- FAQ Accordion -->
-      <h5 class="fw-bold mb-3">Frequently Asked Questions</h5>
+      <h2 class="h5 fw-bold mb-3">Frequently Asked Questions</h2>
       <div class="accordion" id="safetyAccordion">
         <% [
           ['How do I report a suspicious listing?',
@@ -82,18 +82,18 @@
 
       <!-- Emergency Banner -->
       <div class="card border-0 rounded-4 p-4 mt-4"
-           style="background:#fff4f4; border-left: 4px solid #d9552f !important;">
+           style="background:#fff4f4; border-left: 4px solid #b8431f !important;">
         <div class="d-flex align-items-start gap-3">
-          <i class="fa-solid fa-phone mt-1" style="color:#d9552f; font-size:1.3rem;"></i>
+          <i class="fa-solid fa-phone mt-1" style="color:#b8431f; font-size:1.3rem;"></i>
           <div>
-            <div class="fw-bold mb-1" style="color:#d9552f;">Emergency Contact</div>
+            <div class="fw-bold mb-1" style="color:#b8431f;">Emergency Contact</div>
             <p class="text-muted mb-2" style="font-size:0.88rem; line-height:1.6;">
               If you are in immediate danger, call your local emergency number first.
               Then contact our 24/7 Safety team.
             </p>
             <div class="d-flex gap-3 flex-wrap">
               <a href="tel:112" class="btn rounded-3 fw-semibold px-4"
-                      style="background:#d9552f; color:#fff; border:none; font-size:0.88rem;">
+                      style="background:#b8431f; color:#fff; border:none; font-size:0.88rem;">
                 <i class="fa-solid fa-phone me-2"></i>Emergency: 112
               </a>
               <a href="<%= currUser ? '/messages' : '/login?redirect=/messages' %>" class="btn btn-outline-dark rounded-3 fw-semibold px-4"

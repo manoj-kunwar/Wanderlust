@@ -6,8 +6,8 @@
 
       <!-- Hero -->
       <div class="text-center mb-5">
-        <i class="fa-solid fa-handshake fa-3x mb-3" style="color:#d9552f;"></i>
-        <h2 class="fw-bold">Find a co-host</h2>
+        <i class="fa-solid fa-handshake fa-3x mb-3" style="color:#b8431f;"></i>
+        <h1 class="h2 fw-bold">Find a co-host</h1>
         <p class="text-muted" style="max-width:520px; margin:0 auto;">
           A co-host can help you manage your listing, welcome guests,
           and keep your space in great shape — giving you more freedom.
@@ -19,8 +19,8 @@
 
         <div class="col-md-6">
           <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-            <i class="fa-solid fa-magnifying-glass fa-2x mb-3" style="color:#d9552f;"></i>
-            <h5 class="fw-bold mb-2">I need a co-host</h5>
+            <i class="fa-solid fa-magnifying-glass fa-2x mb-3" style="color:#b8431f;"></i>
+            <h2 class="h5 fw-bold mb-2">I need a co-host</h2>
             <p class="text-muted mb-4" style="font-size:0.88rem; line-height:1.7;">
               Find an experienced co-host in your area who can help
               manage your property, communicate with guests, and
@@ -28,12 +28,12 @@
             </p>
             <% if(currUser) { %>
               <a href="/host/dashboard" class="btn rounded-3 fw-semibold w-100"
-                      style="background:#d9552f; color:#fff; border:none;">
+                      style="background:#b8431f; color:#fff; border:none;">
                 <i class="fa-solid fa-search me-2"></i>Find a co-host
               </a>
             <% } else { %>
               <a href="/login" class="btn rounded-3 fw-semibold w-100"
-                 style="background:#d9552f; color:#fff; border:none;">
+                 style="background:#b8431f; color:#fff; border:none;">
                 Log in to find a co-host
               </a>
             <% } %>
@@ -42,8 +42,8 @@
 
         <div class="col-md-6">
           <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
-            <i class="fa-solid fa-star fa-2x mb-3" style="color:#d9552f;"></i>
-            <h5 class="fw-bold mb-2">I want to co-host</h5>
+            <i class="fa-solid fa-star fa-2x mb-3" style="color:#b8431f;"></i>
+            <h2 class="h5 fw-bold mb-2">I want to co-host</h2>
             <p class="text-muted mb-4" style="font-size:0.88rem; line-height:1.7;">
               Earn money by helping other hosts manage their properties.
               Set your own schedule and services — cleaning, check-ins,
@@ -51,7 +51,7 @@
             </p>
             <% if(currUser) { %>
               <a href="/become-host" class="btn btn-outline-dark rounded-3 fw-semibold w-100">
-                <i class="fa-solid fa-hand-raise me-2"></i>Become a co-host
+                <i class="fa-solid fa-handshake me-2"></i>Become a co-host
               </a>
             <% } else { %>
               <a href="/login" class="btn btn-outline-dark rounded-3 fw-semibold w-100">
@@ -65,7 +65,7 @@
 
       <!-- Benefits -->
       <div class="card border-0 bg-light rounded-4 p-4">
-        <h5 class="fw-bold mb-4">Benefits of co-hosting</h5>
+        <h2 class="h5 fw-bold mb-4">Benefits of co-hosting</h2>
         <div class="row g-3">
           <% [
             ['fa-clock','More free time','Let your co-host handle day-to-day tasks'],
@@ -77,7 +77,7 @@
               <div class="d-flex gap-3 align-items-start">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width:40px; height:40px; background:#fff4f4;">
-                  <i class="fa-solid <%= icon %>" style="color:#d9552f;"></i>
+                  <i class="fa-solid <%= icon %>" style="color:#b8431f;"></i>
                 </div>
                 <div>
                   <div class="fw-semibold" style="font-size:0.92rem;"><%= title %></div>

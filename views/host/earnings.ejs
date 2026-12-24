@@ -7,7 +7,7 @@
       <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-2 fw-semibold">
         <i class="fa-solid fa-wallet me-1"></i> FINANCIAL OVERVIEW
       </span>
-      <h2 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Earnings & Payouts</h2>
+      <h1 class="h2 fw-bold mb-1" style="letter-spacing: -0.5px;">Earnings & Payouts</h1>
       <p class="text-muted small mb-0">Detailed breakdown of gross revenue, confirmed bookings, and payout status.</p>
     </div>
     <a href="/host/dashboard" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-semibold">
@@ -44,12 +44,12 @@
 
   <!-- BREAKDOWN TABLE -->
   <div class="card border-0 rounded-4 shadow-sm bg-white p-4">
-    <h5 class="fw-bold mb-3"><i class="fa-solid fa-receipt text-danger me-2"></i>Confirmed Payout Transactions</h5>
+    <h2 class="h5 fw-bold mb-3"><i class="fa-solid fa-receipt text-danger me-2"></i>Confirmed Payout Transactions</h2>
     
     <% if (confirmedStays.length === 0 && confirmedExp.length === 0) { %>
       <div class="p-5 text-center text-muted bg-light rounded-4">
         <div class="fs-2 mb-2">💰</div>
-        <h5 class="fw-bold text-dark">No earnings yet.</h5>
+        <h2 class="h5 fw-bold text-dark">No earnings yet.</h2>
         <p class="small mb-0">Payouts are generated automatically upon confirmed guest bookings.</p>
       </div>
     <% } else { %>

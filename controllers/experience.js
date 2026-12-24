@@ -2,6 +2,7 @@ const Experience = require("../models/experience");
 const ExperienceBooking = require("../models/experienceBooking");
 const Notification = require("../models/notification");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+const { responsiveImage } = require("../utils/images");
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mapToken ? mbxGeocoding({ accessToken: mapToken }) : null;
 
@@ -27,9 +28,10 @@ module.exports.index = async (req, res) => {
         filter.price = { $lte: Number(maxPrice) };
     }
 
+    // Cards don't render host details, so skip the extra populate/round-trip.
     const experiences = await Experience.find(filter)
-        .populate("host")
-        .sort({ createdAt: -1 });
+        .sort({ createdAt: -1 })
+        .lean();
 
     res.render("experiences/index", {
         experiences,
@@ -91,7 +93,9 @@ module.exports.createExperience = async (req, res) => {
 // View single experience
 module.exports.showExperience = async (req, res) => {
     const { id } = req.params;
-    const experience = await Experience.findById(id).populate("host");
+    const experience = await Experience.findById(id)
+        .populate("host", "username isVerifiedHost")
+        .lean();
 
     if (!experience) {
         req.flash("error", "Experience not found.");
@@ -99,6 +103,15 @@ module.exports.showExperience = async (req, res) => {
     }
 
     const isHost = req.user && experience.host && experience.host._id.equals(req.user._id);
+
+    const heroUrl = (experience.image && experience.image.url)
+        ? experience.image.url
+        : "https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1600&q=80";
+    res.locals.preloadImage = responsiveImage(heroUrl, {
+        widths: [640, 960, 1400],
+        sizes: "(max-width: 991px) 100vw, 960px",
+        quality: 68,
+    });
 
     res.render("experiences/show", {
         experience,

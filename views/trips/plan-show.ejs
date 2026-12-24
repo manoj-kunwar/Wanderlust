@@ -25,7 +25,7 @@
     transition: all 0.15s ease;
   }
   .prompt-chip:hover {
-    background-color: #d9552f !important;
+    background-color: #b8431f !important;
     color: white !important;
   }
   .custom-marker {
@@ -44,7 +44,7 @@
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div>
         <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-          <span class="badge rounded-pill px-3 py-1 fw-bold text-uppercase" style="background: #fbede6; color: #d9552f; font-size: 0.75rem;">
+          <span class="badge rounded-pill px-3 py-1 fw-bold text-uppercase" style="background: #fbede6; color: #b8431f; font-size: 0.75rem;">
             ✨ AI Smart Trip Planner
           </span>
           <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">
@@ -60,7 +60,7 @@
           </span>
         </div>
 
-        <h2 class="fw-bold mb-1"><%= trip.title %></h2>
+        <h1 class="h2 fw-bold mb-1"><%= trip.title %></h1>
         <div class="d-flex align-items-center gap-3 text-muted small flex-wrap mt-2">
           <span><i class="fa-solid fa-location-dot text-danger me-1"></i><strong><%= trip.destination %></strong></span>
           <span>•</span>
@@ -102,9 +102,9 @@
       <% if (canEdit) { %>
         <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white" id="ai-modify-box">
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <h5 class="fw-bold mb-0 text-dark">
+            <h2 class="h5 fw-bold mb-0 text-dark">
               <i class="fa-solid fa-wand-magic-sparkles text-danger me-2"></i>Ask AI to Modify Itinerary
-            </h5>
+            </h2>
             <span class="badge bg-light text-muted border small">In-Place Smart Update</span>
           </div>
           <p class="text-muted small mb-3">
@@ -146,7 +146,7 @@
             <div class="col-sm-4 position-relative">
               <% if (trip.recommendedStay.imageUrl) { %>
                 <img src="<%= trip.recommendedStay.imageUrl %>"
-                     alt="<%= trip.recommendedStay.name %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+                     alt="<%= trip.recommendedStay.name %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;" loading="lazy" decoding="async">
               <% } else { %>
                 <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted" style="min-height: 180px;">
                   <i class="fa-solid fa-hotel fs-1"></i>
@@ -164,7 +164,7 @@
                   <%= (trip.recommendedStay.rating && trip.recommendedStay.rating > 0) ? trip.recommendedStay.rating.toFixed(1) : 'New' %>
                 </span>
               </div>
-              <h5 class="fw-bold mb-1"><%= trip.recommendedStay.name %></h5>
+              <h2 class="h5 fw-bold mb-1"><%= trip.recommendedStay.name %></h2>
               <p class="text-muted small mb-3">Authentic verified stay matched to your destination and budget.</p>
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
                 <div>
@@ -195,7 +195,7 @@
       <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
           <div>
-            <h4 class="fw-bold mb-1"><i class="fa-solid fa-calendar-days text-danger me-2"></i>Daily Itinerary</h4>
+            <h2 class="h4 fw-bold mb-1"><i class="fa-solid fa-calendar-days text-danger me-2"></i>Daily Itinerary</h2>
             <p class="text-muted small mb-0">Interactive schedule. Click an activity to pinpoint it on the map.</p>
           </div>
           <% if (canEdit) { %>
@@ -231,7 +231,7 @@
                             <div class="d-flex align-items-start gap-3">
                               <!-- Category Icon -->
                               <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0 mt-1"
-                                   style="width: 36px; height: 36px; background: <%= act.category === 'stay' ? '#d9552f' : (act.category === 'food' ? '#ff9900' : (act.category === 'relaxation' ? '#20c997' : '#008489')) %>;">
+                                   style="width: 36px; height: 36px; background: <%= act.category === 'stay' ? '#b8431f' : (act.category === 'food' ? '#ff9900' : (act.category === 'relaxation' ? '#20c997' : '#008489')) %>;">
                                 <% if (act.category === 'stay') { %>
                                   <i class="fa-solid fa-hotel" style="font-size: 0.85rem;"></i>
                                 <% } else if (act.category === 'food') { %>
@@ -252,7 +252,7 @@
                                   <span class="badge bg-light text-dark border px-2 py-1 fw-bold" style="font-size: 0.75rem;">
                                     <%= act.time || '10:00' %>
                                   </span>
-                                  <h6 class="fw-bold mb-0 text-dark"><%= act.title %></h6>
+                                  <h3 class="h6 fw-bold mb-0 text-dark"><%= act.title %></h3>
                                   <span class="badge text-bg-light border text-uppercase" style="font-size: 0.65rem;">
                                     <%= act.category %>
                                   </span>
@@ -384,7 +384,7 @@
       <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white" id="group-section">
         <div class="d-flex align-items-center justify-content-between mb-3">
           <div>
-            <h5 class="fw-bold mb-1"><i class="fa-solid fa-users text-primary me-2"></i>Travel Crew & Discussion</h5>
+            <h2 class="h5 fw-bold mb-1"><i class="fa-solid fa-users text-primary me-2"></i>Travel Crew & Discussion</h2>
             <p class="text-muted small mb-0">Collaborate with fellow travelers on this trip.</p>
           </div>
           <% if (canEdit) { %>
@@ -412,7 +412,7 @@
 
         <!-- Discussion Board / Comments -->
         <div class="pt-2 border-top" id="comments-section">
-          <h6 class="fw-bold small mb-2">Crew Chat (<%= trip.comments ? trip.comments.length : 0 %>)</h6>
+          <h3 class="h6 fw-bold small mb-2">Crew Chat (<%= trip.comments ? trip.comments.length : 0 %>)</h3>
           <div class="overflow-auto mb-2 pe-1" style="max-height: 180px;">
             <% if (trip.comments && trip.comments.length > 0) { %>
               <% for (let c of trip.comments) { %>
@@ -442,12 +442,12 @@
         <!-- ── INTERACTIVE MAPBOX MAP (SECTION 7 & 8) ── -->
         <div class="card border rounded-4 overflow-hidden shadow-sm mb-4 bg-white">
           <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
-            <h6 class="fw-bold mb-0">
+            <h3 class="h6 fw-bold mb-0">
               <i class="fa-solid fa-map-location-dot text-danger me-2"></i>Interactive Trip Map
-            </h6>
+            </h3>
             <span class="badge bg-light text-muted border small"><%= trip.destination %></span>
           </div>
-          <div id="tripMap" style="height: 360px; width: 100%;"></div>
+          <div id="tripMap" class="map-canvas" style="height: 360px; width: 100%;" role="region" aria-label="Interactive map of <%= trip.destination %>"></div>
           <div class="p-2 bg-light border-top d-flex gap-2 justify-content-around small text-muted">
             <span><i class="fa-solid fa-circle text-danger me-1"></i> Stay</span>
             <span><i class="fa-solid fa-circle text-warning me-1"></i> Food</span>
@@ -460,9 +460,9 @@
         <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white" id="budget-section">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <div>
-              <h5 class="fw-bold mb-0">
+              <h2 class="h5 fw-bold mb-0">
                 <i class="fa-solid fa-wallet text-success me-2"></i>Trip Budget
-              </h5>
+              </h2>
               <div class="text-muted small">Estimated costs vs Target Budget</div>
             </div>
             <% if (canEdit) { %>
@@ -590,7 +590,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4 border-0 shadow">
         <div class="modal-header border-bottom-0">
-          <h5 class="modal-title fw-bold">Add Activity to Itinerary</h5>
+          <h2 class="h5 modal-title fw-bold">Add Activity to Itinerary</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <form action="/trips/plan/<%= trip._id %>/activity" method="POST">
@@ -654,7 +654,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4 border-0 shadow">
         <div class="modal-header border-bottom-0">
-          <h5 class="modal-title fw-bold">Invite Travel Crew</h5>
+          <h2 class="h5 modal-title fw-bold">Invite Travel Crew</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <form action="/trips/plan/<%= trip._id %>/members" method="POST">
@@ -686,7 +686,7 @@
 <script>
   const mapToken = "<%= mapToken %>";
   const tripDestination = "<%= trip.destination %>";
-  const rawTripData = <%- JSON.stringify(trip) %>;
+  const rawTripData = <%- JSON.stringify(trip).replace(/</g, "\\u003c") %>;
 
   function setModifyPrompt(text) {
     const input = document.getElementById('modifyPromptInput');
@@ -739,11 +739,18 @@
     }
   }
 
-  // Initialize Mapbox with all itinerary markers
-  document.addEventListener('DOMContentLoaded', () => {
-    if (!mapToken || !document.getElementById('tripMap')) return;
+  // Lazily initialize Mapbox with all itinerary markers once the map nears the viewport.
+  (function () {
+    const mapEl = document.getElementById('tripMap');
+    if (!mapEl) return;
 
-    mapboxgl.accessToken = mapToken;
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showMapMessage(html) {
+      mapEl.innerHTML = html;
+    }
 
     // Collect all coordinates
     const allCoords = [];
@@ -768,72 +775,107 @@
     });
 
     if (allCoords.length === 0) {
-      document.getElementById('tripMap').innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 bg-light text-muted rounded-4 p-4"><i class="fa-solid fa-map-location-dot me-2"></i>No map locations added to this trip yet.</div>';
+      showMapMessage('<div class="d-flex align-items-center justify-content-center h-100 bg-light text-muted rounded-4 p-4"><i class="fa-solid fa-map-location-dot me-2"></i>No map locations added to this trip yet.</div>');
       return;
     }
 
-    const defaultCoords = allCoords[0].coords;
+    function initTripMap() {
+      mapboxgl.accessToken = mapToken;
 
-    tripMap = new mapboxgl.Map({
-      container: 'tripMap',
-      style: 'mapbox://styles/mapbox/streets-v12',
-      center: defaultCoords,
-      zoom: 11
-    });
+      const defaultCoords = allCoords[0].coords;
 
-    tripMap.addControl(new mapboxgl.NavigationControl(), 'top-right');
-
-    const bounds = new mapboxgl.LngLatBounds();
-
-    allCoords.forEach((item, idx) => {
-      bounds.extend(item.coords);
-
-      let markerColor = '#008489';
-      if (item.category === 'stay') markerColor = '#d9552f';
-      else if (item.category === 'food') markerColor = '#ff9900';
-      else if (item.category === 'relaxation') markerColor = '#20c997';
-      else if (item.category === 'attraction') markerColor = '#6f42c1';
-
-      // Popup Content
-      let popupHtml = `
-        <div style="min-width: 170px; font-family: inherit;">
-          <div style="font-size: 0.7rem; color: #666; text-transform: uppercase; font-weight: bold;">
-            ${item.time || 'Activity'} • ${item.category}
-          </div>
-          <div style="font-weight: bold; margin: 2px 0; color: #111;">${item.title}</div>
-          ${item.location ? `<div style="font-size: 0.75rem; color: #888;">${item.location}</div>` : ''}
-          <div style="margin-top: 4px; font-weight: bold; font-size: 0.85rem; color: #d9552f;">
-            ${item.cost > 0 ? '₹' + Number(item.cost).toLocaleString('en-IN') : 'Free'}
-          </div>
-          ${item.listingId ? `<a href="/listings/${item.listingId}" class="btn btn-sm btn-dark w-100 mt-2 py-0" style="font-size: 0.75rem;">View Listing</a>` : ''}
-          ${item.experienceId ? `<a href="/experiences/${item.experienceId}" class="btn btn-sm btn-dark w-100 mt-2 py-0" style="font-size: 0.75rem;">View Experience</a>` : ''}
-          <button class="btn btn-sm btn-light border w-100 mt-1 py-0" style="font-size: 0.72rem;" onclick="highlightActivityCard('${item.id}')">
-            Show in Itinerary
-          </button>
-        </div>
-      `;
-
-      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(popupHtml);
-
-      // Marker element
-      const marker = new mapboxgl.Marker({ color: markerColor })
-        .setLngLat(item.coords)
-        .setPopup(popup)
-        .addTo(tripMap);
-
-      // Store in registry for bidirectional interaction
-      if (item.id) {
-        markerRegistry[item.id] = marker;
-      }
-
-      // Marker click also highlights activity in itinerary
-      marker.getElement().addEventListener('click', () => {
-        highlightActivityCard(item.id);
+      tripMap = new mapboxgl.Map({
+        container: 'tripMap',
+        style: 'mapbox://styles/mapbox/streets-v12',
+        center: defaultCoords,
+        zoom: 11
       });
-    });
 
-    if (allCoords.length > 1) {
-      tripMap.fitBounds(bounds, { padding: 40, maxZoom: 14 });
+      tripMap.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+      const bounds = new mapboxgl.LngLatBounds();
+
+      allCoords.forEach((item, idx) => {
+        bounds.extend(item.coords);
+
+        let markerColor = '#008489';
+        if (item.category === 'stay') markerColor = '#b8431f';
+        else if (item.category === 'food') markerColor = '#ff9900';
+        else if (item.category === 'relaxation') markerColor = '#20c997';
+        else if (item.category === 'attraction') markerColor = '#6f42c1';
+
+        // Popup Content
+        let popupHtml = `
+          <div style="min-width: 170px; font-family: inherit;">
+            <div style="font-size: 0.7rem; color: #666; text-transform: uppercase; font-weight: bold;">
+              ${esc(item.time || 'Activity')} • ${esc(item.category)}
+            </div>
+            <div style="font-weight: bold; margin: 2px 0; color: #111;">${esc(item.title)}</div>
+            ${item.location ? `<div style="font-size: 0.75rem; color: #888;">${esc(item.location)}</div>` : ''}
+            <div style="margin-top: 4px; font-weight: bold; font-size: 0.85rem; color: #b8431f;">
+              ${item.cost > 0 ? '₹' + Number(item.cost).toLocaleString('en-IN') : 'Free'}
+            </div>
+            ${item.listingId ? `<a href="/listings/${esc(item.listingId)}" class="btn btn-sm btn-dark w-100 mt-2 py-0" style="font-size: 0.75rem;">View Listing</a>` : ''}
+            ${item.experienceId ? `<a href="/experiences/${esc(item.experienceId)}" class="btn btn-sm btn-dark w-100 mt-2 py-0" style="font-size: 0.75rem;">View Experience</a>` : ''}
+            <button class="btn btn-sm btn-light border w-100 mt-1 py-0" style="font-size: 0.72rem;" onclick="highlightActivityCard('${esc(item.id)}')">
+              Show in Itinerary
+            </button>
+          </div>
+        `;
+
+        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(popupHtml);
+
+        // Marker element
+        const marker = new mapboxgl.Marker({ color: markerColor })
+          .setLngLat(item.coords)
+          .setPopup(popup)
+          .addTo(tripMap);
+
+        // Store in registry for bidirectional interaction
+        if (item.id) {
+          markerRegistry[item.id] = marker;
+        }
+
+        // Marker click also highlights activity in itinerary
+        marker.getElement().addEventListener('click', () => {
+          highlightActivityCard(item.id);
+        });
+      });
+
+      if (allCoords.length > 1) {
+        tripMap.fitBounds(bounds, { padding: 40, maxZoom: 14 });
+      }
     }
-  });
+
+    function loadTripMap() {
+      if (!mapToken) {
+        if (window.wlMapFallback) window.wlMapFallback(mapEl, 'Map preview is not configured.');
+        return;
+      }
+      if (!window.wlWhenNear || !window.wlLoadMapbox) return;
+
+      window.wlWhenNear(mapEl, function () {
+        if (!window.wlSupportsWebGL || !window.wlSupportsWebGL()) {
+          if (window.wlMapFallback) window.wlMapFallback(mapEl, 'Interactive trip map is unavailable on this device.');
+          return;
+        }
+        window.wlLoadMapbox(function () {
+          try {
+            initTripMap();
+          } catch (err) {
+            if (window.wlMapFallback) window.wlMapFallback(mapEl, 'Interactive trip map could not be loaded.');
+          }
+        }, function () {
+          if (window.wlMapFallback) window.wlMapFallback(mapEl, 'Map preview could not be loaded right now.');
+        });
+      }, '400px 0px');
+    }
+
+    // map-loader.js is deferred and runs before DOMContentLoaded.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadTripMap);
+    } else {
+      loadTripMap();
+    }
+  })();
 </script>

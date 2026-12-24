@@ -8,9 +8,9 @@
         <i class="fa-solid fa-arrow-left me-1"></i> Back to Home
       </a>
 
-      <h2 class="fw-bold mb-1">
-        <i class="fa-solid fa-file-contract me-2" style="color:#d9552f;"></i>Terms of Service
-      </h2>
+      <h1 class="h2 fw-bold mb-1">
+        <i class="fa-solid fa-file-contract me-2" style="color:#b8431f;"></i>Terms of Service
+      </h1>
       <p class="text-muted mb-4">
         Last updated: <%= new Date().toLocaleDateString('en-US', { day:'numeric', month:'long', year:'numeric' }) %>
       </p>
@@ -55,10 +55,10 @@
 
       ].forEach(([icon, title, content]) => { %>
         <div class="mb-4">
-          <h5 class="fw-bold mb-2">
-            <i class="fa-solid <%= icon %> me-2" style="color:#d9552f; font-size:0.95rem;"></i>
+          <h2 class="h5 fw-bold mb-2">
+            <i class="fa-solid <%= icon %> me-2" style="color:#b8431f; font-size:0.95rem;"></i>
             <%= title %>
-          </h5>
+          </h2>
           <p class="text-muted" style="font-size:0.92rem; line-height:1.8;"><%= content %></p>
           <hr class="text-muted opacity-25" />
         </div>
@@ -66,16 +66,16 @@
 
       <!-- Contact -->
       <div class="card border-0 bg-light rounded-4 p-4 text-center">
-        <h6 class="fw-bold mb-2">Questions about our Terms?</h6>
+        <h3 class="h6 fw-bold mb-2">Questions about our Terms?</h3>
         <p class="text-muted mb-3" style="font-size:0.88rem;">
           Contact our legal team at
-          <a href="mailto:legal@wanderlust.com" style="color:#d9552f;">
+          <a href="mailto:legal@wanderlust.com" style="color:#b8431f; text-decoration:underline;">
             legal@wanderlust.com
           </a>
         </p>
         <div class="d-flex justify-content-center gap-3 flex-wrap">
           <a href="mailto:legal@wanderlust.com?subject=Legal%20question" class="btn rounded-3 fw-semibold px-4"
-                  style="background:#d9552f; color:#fff; border:none;">
+                  style="background:#b8431f; color:#fff; border:none;">
             <i class="fa-solid fa-envelope me-2"></i>Contact Legal Team
           </a>
           <a href="/privacy" class="btn btn-outline-dark rounded-3 fw-semibold px-4">

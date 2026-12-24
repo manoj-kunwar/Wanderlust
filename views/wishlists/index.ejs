@@ -17,7 +17,7 @@
     <% if (wishlists.length === 0) { %>
       <div class="empty-state">
         <div class="empty-state-icon"><i class="fa-regular fa-heart"></i></div>
-        <h4>No wishboards yet.</h4>
+        <h2 class="h4">No wishboards yet.</h2>
         <p class="text-muted mx-auto mb-4" style="max-width: 420px;">Tap the heart icon on any stay to start saving your favourites. Boards are a lovely way to plan with friends.</p>
         <div class="d-flex justify-content-center gap-2 flex-wrap">
           <a href="/listings" class="btn btn-dark"><i class="fa-solid fa-house-chimney"></i> Explore stays</a>
@@ -28,11 +28,12 @@
       <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
         <% for (let board of wishlists) { %>
           <% const firstImg = board.listings && board.listings[0] && board.listings[0].image ? board.listings[0].image.url : null; %>
+          <% const _boardImg = firstImg ? responsiveImage(firstImg, { widths: [320, 480, 640], sizes: '(max-width: 575px) 92vw, (max-width: 767px) 46vw, 23vw', quality: 62 }) : null; %>
           <div class="col" data-reveal>
             <article class="board-card">
               <a href="/wishlists/<%= board._id %>" class="board-media" aria-label="Open wishboard <%= board.name %>">
                 <% if (firstImg) { %>
-                  <img src="<%= firstImg %>" alt="<%= board.name %>">
+                  <img src="<%= _boardImg.src %>" srcset="<%= _boardImg.srcset %>" sizes="<%= _boardImg.sizes %>" width="640" height="480" alt="<%= board.name %>" loading="lazy" decoding="async">
                 <% } else { %>
                   <i class="fa-regular fa-heart board-empty-ico"></i>
                 <% } %>
@@ -65,7 +66,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0">
       <div class="modal-header border-bottom-0 pb-0">
-        <h5 class="modal-title fw-bold" id="newBoardModalLabel">Create New Wishboard</h5>
+        <h2 class="h5 modal-title fw-bold" id="newBoardModalLabel">Create New Wishboard</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="/wishlists" method="POST">

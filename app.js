@@ -18,6 +18,13 @@ const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 const Notification = require("./models/notification.js");
 const Message = require("./models/message.js");
+const { responsiveImage, buildImageUrl } = require("./utils/images.js");
+
+// Bump per deploy so versioned local assets (?v=) bust long-lived caches.
+const ASSET_VERSION = (process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || "2.1.0").slice(0, 8);
+app.locals.assetVersion = ASSET_VERSION;
+app.locals.responsiveImage = responsiveImage;
+app.locals.buildImageUrl = buildImageUrl;
 
 // Routes
 const listingRouter = require("./routes/listing.js");
@@ -113,11 +120,22 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.engine('ejs', ejsMate);
 
+// Render terminates TLS at its proxy, so trust the first proxy hop in production
+// for secure cookies and correct client IPs.
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+app.disable("x-powered-by");
+
 // Middlewares
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(methodOverride("_method"));
-app.use(express.static(path.join(__dirname, "/public")));
+app.use(express.static(path.join(__dirname, "/public"), {
+  maxAge: process.env.NODE_ENV === "production" ? "7d" : 0,
+  etag: true,
+  index: false,
+}));
 
 // Health check (Render / uptime monitors). Reports connection state only — never secrets.
 app.get("/healthz", (req, res) => {
@@ -147,11 +165,15 @@ const sessionOptions = {
   store,
   secret: process.env.SESSION_SECRET || "wanderlustsupersecretcode",
   resave: false,
-  saveUninitialized: true,
+  // Don't create a DB-backed session (and a Set-Cookie header) for anonymous
+  // visitors who haven't logged in or triggered a flash message. This removes a
+  // Atlas round-trip from every public page request.
+  saveUninitialized: false,
   cookie: {
-    expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production" ? "auto" : false,
   },
 };
 
@@ -167,8 +189,11 @@ passport.deserializeUser(User.deserializeUser());
 
 // Locals middleware
 app.use(async (req, res, next) => {
-  res.locals.success  = req.flash("success");
-  res.locals.error    = req.flash("error");
+  // Reading flashes mutates req.session, which would create a session for every
+  // anonymous visitor. Only read them when a flash payload actually exists.
+  const hasFlash = Boolean(req.session && req.session.flash);
+  res.locals.success  = hasFlash ? req.flash("success") : [];
+  res.locals.error    = hasFlash ? req.flash("error") : [];
   res.locals.currUser = req.user;
   res.locals.search   = req.query.search || '';
   res.locals.currPath = req.path;
@@ -177,8 +202,12 @@ app.use(async (req, res, next) => {
 
   if (req.user) {
     try {
-      res.locals.unreadNotifications = await Notification.countDocuments({ user: req.user._id, read: false });
-      res.locals.unreadMessages = await Message.countDocuments({ recipient: req.user._id, read: false });
+      const [unreadNotifications, unreadMessages] = await Promise.all([
+        Notification.countDocuments({ user: req.user._id, read: false }),
+        Message.countDocuments({ recipient: req.user._id, read: false }),
+      ]);
+      res.locals.unreadNotifications = unreadNotifications;
+      res.locals.unreadMessages = unreadMessages;
     } catch (e) {
       // safe fallback
     }

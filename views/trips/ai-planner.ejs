@@ -6,7 +6,7 @@
 
       <!-- ── HERO / WELCOME SECTION (EMPTY STATE PREVIEW) ── -->
       <div class="text-center mb-4">
-        <span class="badge rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase" style="background: #fbede6; color: #d9552f; font-size: 0.75rem; letter-spacing: 0.5px;">
+        <span class="badge rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase" style="background: #fbede6; color: #b8431f; font-size: 0.75rem; letter-spacing: 0.5px;">
           ✨ AI Smart Trip Planner
         </span>
         <h1 class="display-6 fw-bold mb-2">Plan your next adventure</h1>
@@ -21,7 +21,7 @@
 
           <!-- 1. DESTINATION -->
           <div class="mb-4">
-            <label class="form-label fw-bold small text-uppercase text-secondary">
+            <label class="form-label fw-bold small text-uppercase text-secondary" for="destInput">
               Where do you want to go? <span class="text-danger">*</span>
             </label>
             <div class="input-group input-group-lg rounded-3 overflow-hidden border">
@@ -47,7 +47,7 @@
           <!-- 2. TRAVEL DATES (START DATE -> END DATE) -->
           <div class="row g-3 mb-4">
             <div class="col-md-6">
-              <label class="form-label fw-bold small text-uppercase text-secondary">Start Date</label>
+              <label class="form-label fw-bold small text-uppercase text-secondary" for="startDateInput">Start Date</label>
               <div class="input-group rounded-3 border">
                 <span class="input-group-text bg-white border-0 text-muted"><i class="fa-regular fa-calendar"></i></span>
                 <input type="date" name="startDate" id="startDateInput" class="form-control border-0"
@@ -55,7 +55,7 @@
               </div>
             </div>
             <div class="col-md-6">
-              <label class="form-label fw-bold small text-uppercase text-secondary">End Date</label>
+              <label class="form-label fw-bold small text-uppercase text-secondary" for="endDateInput">End Date</label>
               <div class="input-group rounded-3 border">
                 <span class="input-group-text bg-white border-0 text-muted"><i class="fa-regular fa-calendar-check"></i></span>
                 <input type="date" name="endDate" id="endDateInput" class="form-control border-0"
@@ -68,20 +68,20 @@
           <div class="row g-3 mb-4">
             <!-- Travelers with [-] counter [+] -->
             <div class="col-md-6">
-              <label class="form-label fw-bold small text-uppercase text-secondary">Travelers</label>
+              <label class="form-label fw-bold small text-uppercase text-secondary" for="travelersInput">Travelers</label>
               <div class="d-flex align-items-center justify-content-between p-2 border rounded-3 bg-white">
                 <span class="small text-muted ps-2"><i class="fa-solid fa-users me-1"></i> People</span>
                 <div class="d-flex align-items-center gap-2">
                   <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
-                          style="width: 32px; height: 32px;" onclick="adjustTravelers(-1)">
-                    <i class="fa-solid fa-minus" style="font-size: 0.75rem;"></i>
+                          style="width: 32px; height: 32px;" onclick="adjustTravelers(-1)" aria-label="Decrease travelers">
+                    <i class="fa-solid fa-minus" style="font-size: 0.75rem;" aria-hidden="true"></i>
                   </button>
                   <input type="number" name="travelers" id="travelersInput"
                          class="form-control form-control-sm text-center fw-bold border-0"
                          style="width: 50px;" min="1" max="30" value="4" required>
                   <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
-                          style="width: 32px; height: 32px;" onclick="adjustTravelers(1)">
-                    <i class="fa-solid fa-plus" style="font-size: 0.75rem;"></i>
+                          style="width: 32px; height: 32px;" onclick="adjustTravelers(1)" aria-label="Increase travelers">
+                    <i class="fa-solid fa-plus" style="font-size: 0.75rem;" aria-hidden="true"></i>
                   </button>
                 </div>
               </div>
@@ -89,7 +89,7 @@
 
             <!-- Budget (₹) -->
             <div class="col-md-6">
-              <label class="form-label fw-bold small text-uppercase text-secondary">Budget</label>
+              <label class="form-label fw-bold small text-uppercase text-secondary" for="budgetInput">Budget</label>
               <div class="input-group rounded-3 border">
                 <span class="input-group-text bg-white border-0 fw-bold text-dark">₹</span>
                 <input type="number" name="budget" id="budgetInput" class="form-control border-0 fw-bold fs-6"
@@ -97,18 +97,18 @@
                 <input type="hidden" name="currency" value="INR">
               </div>
               <div class="d-flex gap-1 flex-wrap mt-1">
-                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(25000)">₹25k</button>
-                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(40000)">₹40k</button>
-                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(60000)">₹60k</button>
-                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(100000)">₹1L</button>
+                <button type="button" class="badge rounded-pill bg-light text-dark border border-0 p-1" onclick="setBudget(25000)">₹25k</button>
+                <button type="button" class="badge rounded-pill bg-light text-dark border border-0 p-1" onclick="setBudget(40000)">₹40k</button>
+                <button type="button" class="badge rounded-pill bg-light text-dark border border-0 p-1" onclick="setBudget(60000)">₹60k</button>
+                <button type="button" class="badge rounded-pill bg-light text-dark border border-0 p-1" onclick="setBudget(100000)">₹1L</button>
               </div>
             </div>
           </div>
 
           <!-- 4. TRAVEL STYLE -->
           <div class="mb-4">
-            <label class="form-label fw-bold small text-uppercase text-secondary">Travel Style</label>
-            <select name="travelStyle" class="form-select form-select-lg rounded-3 fs-6">
+            <label class="form-label fw-bold small text-uppercase text-secondary" for="travelStyleSelect">Travel Style</label>
+            <select name="travelStyle" id="travelStyleSelect" class="form-select form-select-lg rounded-3 fs-6">
               <option value="Relaxed" selected>Relaxed (Leisurely mornings, scenic spots, sunset breaks)</option>
               <option value="Adventure">Adventure (Action-packed, outdoor treks, water sports)</option>
               <option value="Culture">Culture & Heritage (Historical sights, artisan crafts, architecture)</option>
@@ -207,7 +207,7 @@
         <!-- ── POLISHED LOADING STATE OVERLAY (SECTION 22) ── -->
         <div id="loadingOverlay" class="d-none position-absolute top-0 start-0 w-100 h-100 rounded-4 bg-white bg-opacity-95 d-flex flex-column align-items-center justify-content-center p-4" style="z-index: 20;">
           <div class="spinner-border text-danger mb-4" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
-          <h4 class="fw-bold mb-3 text-dark">Creating your itinerary...</h4>
+          <h2 class="h4 fw-bold mb-3 text-dark">Creating your itinerary...</h2>
           
           <div class="text-start" style="width: 280px; font-size: 0.95rem;">
             <div id="step1" class="py-1 text-muted"><span class="me-2">○</span> Understanding your preferences</div>

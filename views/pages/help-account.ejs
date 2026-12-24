@@ -8,9 +8,9 @@
         <i class="fa-solid fa-arrow-left me-1"></i> Back to Help Centre
       </a>
 
-      <h2 class="fw-bold mb-2">
-        <i class="fa-solid fa-user me-2" style="color:#d9552f;"></i>Account & Profile
-      </h2>
+      <h1 class="h2 fw-bold mb-2">
+        <i class="fa-solid fa-user me-2" style="color:#b8431f;"></i>Account & Profile
+      </h1>
       <p class="text-muted mb-4">Manage your account, settings, and profile information.</p>
 
       <!-- Quick action cards -->
@@ -29,7 +29,7 @@
                    onmouseout="this.style.transform='translateY(0)'">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width:44px; height:44px; background:#fff4f4;">
-                  <i class="fa-solid <%= icon %>" style="color:#d9552f;"></i>
+                  <i class="fa-solid <%= icon %>" style="color:#b8431f;"></i>
                 </div>
                 <div>
                   <div class="fw-bold text-dark" style="font-size:0.92rem;"><%= title %></div>
@@ -43,7 +43,7 @@
       </div>
 
       <!-- FAQ Accordion -->
-      <h5 class="fw-bold mb-3">Frequently Asked Questions</h5>
+      <h2 class="h5 fw-bold mb-3">Frequently Asked Questions</h2>
       <div class="accordion" id="accAccordion">
         <% [
           ['How do I create an account?',
@@ -97,7 +97,7 @@
             </div>
             <div>
               <div class="fw-bold" style="font-size:1rem;">
-                Logged in as <span style="color:#d9552f;">@<%= currUser.username %></span>
+                Logged in as <span style="color:#b8431f;">@<%= currUser.username %></span>
               </div>
               <div class="text-muted" style="font-size:0.85rem;">
                 <i class="fa-solid fa-circle-check text-success me-1"></i>
@@ -114,14 +114,14 @@
       <% } else { %>
         <div class="card border-0 bg-light rounded-4 p-4 mt-4 text-center">
           <i class="fa-solid fa-user-circle fa-2x mb-3 text-muted"></i>
-          <h6 class="fw-bold mb-1">Not logged in</h6>
+          <h3 class="h6 fw-bold mb-1">Not logged in</h3>
           <p class="text-muted mb-3" style="font-size:0.88rem;">
             Create an account or log in to manage your listings and bookings.
           </p>
           <div class="d-flex justify-content-center gap-3 flex-wrap">
             <a href="/signup"
                class="btn rounded-3 fw-semibold px-4"
-               style="background:#d9552f; color:#fff; border:none;">
+               style="background:#b8431f; color:#fff; border:none;">
               <i class="fa-solid fa-user-plus me-2"></i>Sign up
             </a>
             <a href="/login"
@@ -134,13 +134,13 @@
 
       <!-- Contact support -->
       <div class="card border-0 bg-light rounded-4 p-4 mt-4 text-center">
-        <h6 class="fw-bold mb-2">Still need account help?</h6>
+        <h3 class="h6 fw-bold mb-2">Still need account help?</h3>
         <p class="text-muted mb-3" style="font-size:0.88rem;">
           Our support team is available 24/7
         </p>
         <div class="d-flex justify-content-center gap-3 flex-wrap">
           <a href="<%= currUser ? '/messages' : '/login?redirect=/messages' %>" class="btn rounded-3 fw-semibold px-4"
-                  style="background:#d9552f; color:#fff; border:none;">
+                  style="background:#b8431f; color:#fff; border:none;">
             <i class="fa-solid fa-message me-2"></i>Chat with us
           </a>
           <a href="mailto:support@wanderlust.app?subject=Support%20request" class="btn btn-outline-dark rounded-3 fw-semibold px-4">

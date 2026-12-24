@@ -7,7 +7,7 @@
       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-semibold">
         <i class="fa-solid fa-ticket me-1"></i> EXPERIENCES
       </span>
-      <h2 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Host Experiences</h2>
+      <h1 class="h2 fw-bold mb-1" style="letter-spacing: -0.5px;">Host Experiences</h1>
       <p class="text-muted small mb-0">Create and host engaging local workshops, tours, and activities on Wanderlust.</p>
     </div>
     <a href="/experiences/new" class="btn btn-primary-gradient rounded-pill px-4 py-2 fw-semibold shadow-sm d-flex align-items-center gap-2">
@@ -20,7 +20,7 @@
       <div class="rounded-circle mx-auto mb-3 bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
         <i class="fa-solid fa-ticket fs-2 text-secondary"></i>
       </div>
-      <h4 class="fw-bold mb-2">No experiences available yet.</h4>
+      <h2 class="h4 fw-bold mb-2">No experiences available yet.</h2>
       <p class="text-muted small mb-4">Share your local expertise, culinary secrets, guided hikes, or adventures with travelers.</p>
       <a href="/experiences/new" class="btn btn-primary-gradient rounded-pill px-4 py-2 fw-bold mx-auto">
         Host an Experience
@@ -34,7 +34,7 @@
             
             <!-- IMAGE -->
             <div class="position-relative" style="height: 200px;">
-              <img src="<%= exp.image ? exp.image.url : '' %>" alt="<%= exp.title %>" class="w-100 h-100 object-fit-cover">
+              <img src="<%= exp.image ? exp.image.url : '' %>" alt="<%= exp.title %>" class="w-100 h-100 object-fit-cover" loading="lazy" decoding="async">
               <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-3 px-3 py-2 rounded-pill fw-semibold">
                 ₹<%= exp.price.toLocaleString("en-IN") %> <span class="fw-normal" style="font-size: 0.75rem;">/ guest</span>
               </span>
@@ -58,7 +58,7 @@
                 <% } %>
               </div>
 
-              <h5 class="fw-bold mb-1 text-truncate" title="<%= exp.title %>"><%= exp.title %></h5>
+              <h3 class="h5 fw-bold mb-1 text-truncate" title="<%= exp.title %>"><%= exp.title %></h3>
               <p class="text-muted small mb-3">
                 <i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= exp.location %>, <%= exp.country %>
               </p>

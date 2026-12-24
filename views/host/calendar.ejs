@@ -5,7 +5,7 @@
   <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
     <div>
       <a href="/host/dashboard" class="text-decoration-none small text-muted"><i class="fa-solid fa-arrow-left me-1"></i> Host Dashboard</a>
-      <h2 class="fw-bold mt-1 mb-0">Availability & Calendar Management</h2>
+      <h1 class="h2 fw-bold mt-1 mb-0">Availability & Calendar Management</h1>
       <p class="text-muted small mb-0">Manage open dates, block maintenance periods, and view scheduled guest stays.</p>
     </div>
 
@@ -27,7 +27,7 @@
   <% if (!selectedListing) { %>
     <div class="empty-state">
       <div class="empty-state-icon">📅</div>
-      <h4 class="fw-bold mb-2">No Property Selected</h4>
+      <h2 class="h4 fw-bold mb-2">No Property Selected</h2>
       <p class="text-muted small mb-4">You need at least one published listing to manage availability.</p>
       <a href="/listings/new" class="btn btn-dark rounded-pill px-4">Create a Listing</a>
     </div>
@@ -39,7 +39,7 @@
       <div class="col-lg-8">
         <div class="card border rounded-4 p-4 shadow-sm bg-white mb-4">
           <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="fw-bold mb-0"><%= selectedListing.title %></h5>
+            <h2 class="h5 fw-bold mb-0"><%= selectedListing.title %></h2>
             <!-- Color Key Legend -->
             <div class="d-flex gap-3 small">
               <span class="d-flex align-items-center gap-1"><span class="badge bg-success rounded-circle p-1"> </span> Available</span>
@@ -50,7 +50,7 @@
 
           <!-- Upcoming 30 Days Grid -->
           <div class="p-3 bg-light rounded-4 mb-4">
-            <h6 class="fw-bold small text-uppercase text-secondary mb-3">Next 30 Days Outlook</h6>
+            <h3 class="h6 fw-bold small text-uppercase text-secondary mb-3">Next 30 Days Outlook</h3>
             <div class="row row-cols-3 row-cols-sm-5 row-cols-md-6 g-2 text-center" style="font-size: 0.8rem;">
               <%
                 const now = new Date();
@@ -94,7 +94,7 @@
           </div>
 
           <!-- Active Bookings Summary -->
-          <h6 class="fw-bold small text-uppercase text-secondary mb-2">Confirmed Reservations (<%= bookings.length %>)</h6>
+          <h3 class="h6 fw-bold small text-uppercase text-secondary mb-2">Confirmed Reservations (<%= bookings.length %>)</h3>
           <% if (bookings.length === 0) { %>
             <p class="text-muted small mb-0">No active bookings for this property.</p>
           <% } else { %>
@@ -118,7 +118,7 @@
         
         <!-- Block Dates Card -->
         <div class="card border rounded-4 p-4 shadow-sm bg-white mb-4">
-          <h5 class="fw-bold mb-2"><i class="fa-solid fa-ban text-danger me-2"></i>Block Dates</h5>
+          <h2 class="h5 fw-bold mb-2"><i class="fa-solid fa-ban text-danger me-2"></i>Block Dates</h2>
           <p class="text-muted small mb-3">Close dates for maintenance, private use, or renovations.</p>
 
           <form action="/host/calendar/block" method="POST">
@@ -142,7 +142,7 @@
 
         <!-- Unblock Dates Card -->
         <div class="card border rounded-4 p-4 shadow-sm bg-white">
-          <h5 class="fw-bold mb-2"><i class="fa-solid fa-lock-open text-success me-2"></i>Unblock Dates</h5>
+          <h2 class="h5 fw-bold mb-2"><i class="fa-solid fa-lock-open text-success me-2"></i>Unblock Dates</h2>
           <p class="text-muted small mb-3">Re-open previously blocked dates to guests.</p>
 
           <% if (!selectedListing.blockedDates || selectedListing.blockedDates.length === 0) { %>

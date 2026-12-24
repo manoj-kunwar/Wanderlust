@@ -4,6 +4,7 @@
   const _role = (typeof role !== 'undefined' && role) ? role : '';
   const _isTraveler = _role === 'traveler';
   const _isHost = _role === 'host';
+  const _authImg = responsiveImage('https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80', { widths: [480, 800, 1200], sizes: '(max-width: 991px) 100vw, 560px', quality: 64 });
 %>
 
 <div class="auth-wrap">
@@ -12,7 +13,7 @@
 
       <!-- VISUAL SIDE -->
       <div class="auth-visual">
-        <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80" alt="Sunlit beach in Goa">
+        <img src="<%= _authImg.src %>" srcset="<%= _authImg.srcset %>" sizes="<%= _authImg.sizes %>" width="1200" height="900" alt="Sunlit beach in Goa" fetchpriority="high" decoding="async">
         <div class="d-flex align-items-center justify-content-between">
           <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none">
             <span class="wl-brand-mark" style="background: #fff; color: var(--ink);"><i class="fa-solid fa-location-arrow"></i></span>
@@ -118,7 +119,7 @@
   <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
     <div class="modal-content p-2">
       <div class="modal-header border-0 pb-1">
-        <h5 class="modal-title" id="passwordHelpLabel">Forgot your password?</h5>
+        <h2 class="h5 modal-title" id="passwordHelpLabel">Forgot your password?</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body pt-1">

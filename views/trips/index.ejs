@@ -50,7 +50,7 @@
       <% if (upcomingTrips.length === 0) { %>
         <div class="empty-state">
           <div class="empty-state-icon">🧳</div>
-          <h4 class="fw-bold mb-2">No upcoming trips planned yet</h4>
+          <h2 class="h4 fw-bold mb-2">No upcoming trips planned yet</h2>
           <p class="text-muted small mb-4">Time to pack your bags and explore extraordinary homes across the world.</p>
           <div class="d-flex justify-content-center gap-2">
             <a href="/listings" class="btn btn-dark rounded-pill px-4">Find a Place to Stay</a>
@@ -64,13 +64,13 @@
               <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-white">
                 <div class="row g-0 h-100">
                   <div class="col-sm-5 position-relative">
-                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;" loading="lazy" decoding="async">
                     <span class="badge bg-success position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Confirmed</span>
                   </div>
                   <div class="col-sm-7 p-3 d-flex flex-direction-column justify-content-between">
                     <div>
                       <div class="small text-muted text-uppercase fw-bold"><%= booking.listing ? booking.listing.location : 'Listing unavailable' %></div>
-                      <h5 class="fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h5>
+                      <h3 class="h5 fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h3>
                       <div class="small text-muted mb-2">
                         <i class="fa-regular fa-calendar me-1"></i>
                         <%= new Date(booking.checkIn).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %> – 
@@ -105,7 +105,7 @@
       <% if (pastTrips.length === 0) { %>
         <div class="empty-state">
           <div class="empty-state-icon">🌄</div>
-          <h4 class="fw-bold mb-2">No past journeys yet</h4>
+          <h2 class="h4 fw-bold mb-2">No past journeys yet</h2>
           <p class="text-muted small">Completed trips and your verified reviews will be archived here.</p>
         </div>
       <% } else { %>
@@ -115,13 +115,13 @@
               <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-white">
                 <div class="row g-0 h-100">
                   <div class="col-sm-5 position-relative">
-                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;" loading="lazy" decoding="async">
                     <span class="badge bg-secondary position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Completed</span>
                   </div>
                   <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
                     <div>
                       <div class="small text-muted text-uppercase fw-bold"><%= booking.listing ? booking.listing.location : 'Listing unavailable' %></div>
-                      <h5 class="fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h5>
+                      <h3 class="h5 fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h3>
                       <div class="small text-muted mb-2">
                         <%= new Date(booking.checkIn).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
                       </div>
@@ -153,7 +153,7 @@
       <% if (cancelledTrips.length === 0) { %>
         <div class="empty-state">
           <div class="empty-state-icon">🕊️</div>
-          <h4 class="fw-bold mb-2">No cancelled reservations</h4>
+          <h2 class="h4 fw-bold mb-2">No cancelled reservations</h2>
           <p class="text-muted small">All your bookings are in good standing.</p>
         </div>
       <% } else { %>
@@ -163,12 +163,12 @@
               <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-light opacity-75">
                 <div class="row g-0 h-100">
                   <div class="col-sm-5 position-relative">
-                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 160px; filter: grayscale(40%);">
+                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 160px; filter: grayscale(40%);" loading="lazy" decoding="async">
                     <span class="badge bg-danger position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Cancelled</span>
                   </div>
                   <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
                     <div>
-                      <h6 class="fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h6>
+                      <h3 class="h6 fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h3>
                       <div class="small text-muted mb-1"><%= booking.listing ? booking.listing.location : 'Listing unavailable' %>, <%= booking.listing.country %></div>
                       <div class="small text-danger mb-2">
                         Cancelled on <%= new Date(booking.cancelledAt || booking.createdAt).toLocaleDateString() %>
@@ -192,7 +192,7 @@
       <% if (typeof expBookings === 'undefined' || expBookings.length === 0) { %>
         <div class="empty-state">
           <div class="empty-state-icon">🎒</div>
-          <h4 class="fw-bold mb-2">No booked experiences yet</h4>
+          <h2 class="h4 fw-bold mb-2">No booked experiences yet</h2>
           <p class="text-muted small mb-4">Discover scuba diving, food tours, guided treks, and workshops led by passionate locals.</p>
           <a href="/experiences" class="btn btn-primary-gradient rounded-pill px-4">Browse Experiences</a>
         </div>
@@ -203,13 +203,13 @@
               <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-white">
                 <div class="row g-0 h-100">
                   <div class="col-sm-5 position-relative">
-                    <img src="<%= eb.experience ? (eb.experience.image ? eb.experience.image.url : '') : '' %>" alt="<%= eb.experience ? eb.experience.title : '' %>" class="w-100 h-100 object-fit-cover" style="min-height: 160px;">
+                    <img src="<%= eb.experience ? (eb.experience.image ? eb.experience.image.url : '') : '' %>" alt="<%= eb.experience ? eb.experience.title : '' %>" class="w-100 h-100 object-fit-cover" style="min-height: 160px;" loading="lazy" decoding="async">
                     <span class="badge bg-success position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Confirmed</span>
                   </div>
                   <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
                     <div>
                       <div class="small text-muted text-uppercase fw-bold"><%= eb.experience ? eb.experience.location : '' %></div>
-                      <h6 class="fw-bold mb-1 text-truncate"><%= eb.experience ? eb.experience.title : 'Experience' %></h6>
+                      <h3 class="h6 fw-bold mb-1 text-truncate"><%= eb.experience ? eb.experience.title : 'Experience' %></h3>
                       <div class="small text-muted mb-2">
                         <i class="fa-regular fa-calendar me-1"></i> <%= new Date(eb.date).toLocaleDateString() %>
                       </div>
@@ -234,7 +234,7 @@
       <% if (typeof savedPlans === 'undefined' || savedPlans.length === 0) { %>
         <div class="empty-state text-center py-5">
           <div class="empty-state-icon" style="font-size: 3rem;">✨</div>
-          <h4 class="fw-bold mb-2">No AI Smart Trips saved yet</h4>
+          <h2 class="h4 fw-bold mb-2">No AI Smart Trips saved yet</h2>
           <p class="text-muted small mb-4" style="max-width: 480px; margin: 0 auto;">
             Plan your next journey with our AI architect. Get custom daily itineraries, real stay recommendations, budget tracking, and crew collaboration.
           </p>
@@ -251,7 +251,7 @@
                   <div class="col-sm-5 position-relative">
                     <% if (plan.recommendedStay && plan.recommendedStay.imageUrl) { %>
                       <img src="<%= plan.recommendedStay.imageUrl %>"
-                           alt="<%= plan.destination %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+                           alt="<%= plan.destination %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;" loading="lazy" decoding="async">
                     <% } else { %>
                       <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted" style="min-height: 180px;">
                         <i class="fa-solid fa-map-location-dot fs-1"></i>
@@ -269,7 +269,7 @@
                   <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
                     <div>
                       <div class="small text-muted text-uppercase fw-bold"><i class="fa-solid fa-location-dot text-danger me-1"></i><%= plan.destination %></div>
-                      <h5 class="fw-bold mb-1 text-truncate"><%= plan.title %></h5>
+                      <h3 class="h5 fw-bold mb-1 text-truncate"><%= plan.title %></h3>
                       <div class="small text-muted mb-2">
                         <i class="fa-regular fa-calendar me-1"></i>
                         <%= plan.days %> Days • <i class="fa-solid fa-user-group ms-1 me-1"></i> <%= plan.travelers %> Traveler<%= plan.travelers === 1 ? '' : 's' %>

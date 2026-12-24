@@ -2,8 +2,8 @@
 
 <script>
   const mapToken = "<%= mapToken %>";
-  const listing = <%- JSON.stringify(listing) %>;
-  const confirmedBookings = <%- JSON.stringify(confirmedBookings || []) %>;
+  const listing = <%- JSON.stringify({ _id: listing._id, title: listing.title, location: listing.location, country: listing.country, geometry: listing.geometry }).replace(/</g, "\\u003c") %>;
+  const confirmedBookings = <%- JSON.stringify(confirmedBookings || []).replace(/</g, "\\u003c") %>;
   const listingPrice = <%= listing.price %>;
 </script>
 
@@ -12,6 +12,7 @@
   const _isOwner = !!(currUser && _owner && currUser._id.equals(_owner._id));
   const _avgRating = (ratingBreakdown && ratingBreakdown.count > 0) ? ratingBreakdown.overall : null;
   const _image = (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80';
+  const _heroImg = responsiveImage(_image, { widths: [640, 960, 1400], sizes: '(max-width: 991px) 100vw, 960px', quality: 68 });
   const _catLabel = (listing.category || 'stay').replace(/-/g, ' ');
   const _amIcons = {
     'Wifi': 'fa-wifi',
@@ -82,7 +83,7 @@
 
     <!-- Gallery hero -->
     <div class="gallery-hero mb-4 mb-lg-5">
-      <img src="<%= _image %>" alt="<%= listing.title %> in <%= listing.location %>, <%= listing.country %>" fetchpriority="high">
+      <img src="<%= _heroImg.src %>" srcset="<%= _heroImg.srcset %>" sizes="<%= _heroImg.sizes %>" width="1400" height="900" alt="<%= listing.title %> in <%= listing.location %>, <%= listing.country %>" fetchpriority="high" decoding="async">
       <div class="gallery-badges">
         <span class="badge-eco">🌱 Eco score <%= _ecoScore %>/100</span>
         <% if (listing.isVerified) { %><span class="badge-verified">✓ Wanderlust verified</span><% } %>
@@ -112,12 +113,12 @@
                 <span class="wl-avatar wl-avatar--lg wl-avatar--terracotta"><%= _owner ? _owner.username.charAt(0).toUpperCase() : 'H' %></span>
                 <div>
                   <span class="detail-label mb-1">Hosted by</span>
-                  <h3 class="mb-0">
+                  <div class="host-name">
                     <%= _owner ? _owner.username : 'Wanderlust Host' %>
                     <% if (_owner && _owner.isVerifiedHost) { %>
                       <span class="badge-verified align-middle ms-1" style="font-size:.68rem;" title="Verified Host">✓ Verified host</span>
                     <% } %>
-                  </h3>
+                  </div>
                   <div class="text-muted small mt-1">
                     <%= listing.guests || 2 %> guests · <%= listing.bedrooms || 1 %> bedroom<%= (listing.bedrooms || 1) === 1 ? '' : 's' %> · <%= listing.beds || 1 %> bed<%= (listing.beds || 1) === 1 ? '' : 's' %> · <%= listing.bathrooms || 1 %> bath<%= (listing.bathrooms || 1) === 1 ? '' : 's' %>
                   </div>
@@ -140,14 +141,14 @@
           <!-- About -->
           <div class="detail-section">
             <span class="detail-label">The space</span>
-            <h3 class="mb-3">About this place</h3>
+            <h2 class="h3 mb-3">About this place</h2>
             <p class="mb-0" style="line-height: 1.85; white-space: pre-line; color: var(--ink-soft); font-size: .96rem;"><%= listing.description || 'A thoughtfully kept stay in ' + listing.location + '. Reach out to the host for any extra details about the space.' %></p>
           </div>
 
           <!-- Amenities -->
           <div class="detail-section">
             <span class="detail-label">Comforts included</span>
-            <h3 class="mb-3">What this place offers</h3>
+            <h2 class="h3 mb-3">What this place offers</h2>
             <div class="row row-cols-1 row-cols-sm-2 g-2">
               <% for (let am of _ams) { %>
                 <div class="col">
@@ -184,15 +185,15 @@
           <!-- Policies -->
           <div class="detail-section">
             <span class="detail-label">Good to know</span>
-            <h3 class="mb-3">Trust &amp; house guidelines</h3>
+            <h2 class="h3 mb-3">Trust &amp; house guidelines</h2>
             <div class="policy-tile mb-3">
-              <h6><i class="fa-solid fa-rotate-left me-1"></i> Cancellation policy</h6>
+              <h3 class="policy-title"><i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i> Cancellation policy</h3>
               <div class="small" style="color: var(--ink-soft);"><%= listing.cancellationPolicy || 'Flexible — cancel up to 48 hours before check-in for a full refund.' %></div>
             </div>
             <div class="row g-3">
               <div class="col-md-6">
                 <div class="policy-tile h-100">
-                  <h6><i class="fa-solid fa-house-chimney me-1"></i> House rules</h6>
+                  <h3 class="policy-title"><i class="fa-solid fa-house-chimney me-1" aria-hidden="true"></i> House rules</h3>
                   <ul>
                     <% for (let r of _rules) { %><li><%= r %></li><% } %>
                   </ul>
@@ -200,7 +201,7 @@
               </div>
               <div class="col-md-6">
                 <div class="policy-tile h-100">
-                  <h6><i class="fa-solid fa-shield-halved me-1"></i> Safety features</h6>
+                  <h3 class="policy-title"><i class="fa-solid fa-shield-halved me-1" aria-hidden="true"></i> Safety features</h3>
                   <ul>
                     <% for (let s of _safety) { %><li><%= s %></li><% } %>
                   </ul>
@@ -224,9 +225,9 @@
         <!-- Map -->
         <div class="detail-card mt-4">
           <span class="detail-label">The neighbourhood</span>
-          <h3 class="mb-1">Where you'll be</h3>
+          <h2 class="h3 mb-1">Where you'll be</h2>
           <p class="text-muted small mb-3"><%= listing.location %>, <%= listing.country %></p>
-          <div id="map" class="mb-3" style="height: 380px; width: 100%;"></div>
+          <div id="map" class="mb-3 map-canvas" style="height: 380px; width: 100%;" role="region" aria-label="Map of <%= listing.location %>, <%= listing.country %>"></div>
           <div class="d-flex gap-2 flex-wrap">
             <button type="button" onclick="changeStyle('streets')" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-street-view"></i> Streets</button>
             <button type="button" onclick="changeStyle('satellite')" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-satellite"></i> Satellite</button>
@@ -260,7 +261,7 @@
           <% if (currUser) { %>
             <div class="review-form-card mb-4">
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                <h4 class="mb-0" style="font-size: 1.2rem;">Leave a review</h4>
+                <h3 class="mb-0" style="font-size: 1.2rem;">Leave a review</h3>
                 <% if (hasCompletedStay) { %>
                   <span class="badge-verified">✓ Stay confirmed — verified badge</span>
                 <% } else { %>
@@ -440,7 +441,7 @@
   </div>
 </section>
 
-<script src="/js/map.js"></script>
+<script src="/js/map.js?v=<%= assetVersion %>" defer></script>
 
 <script>
   // Dynamic booking price calculator

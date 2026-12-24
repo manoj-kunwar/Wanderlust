@@ -35,7 +35,7 @@
     <% if (_dests.length === 0) { %>
       <div class="empty-state">
         <div class="empty-state-icon"><i class="fa-solid fa-earth-americas"></i></div>
-        <h4>Destinations are being mapped</h4>
+        <h2 class="h4">Destinations are being mapped</h2>
         <p class="text-muted mb-4">Explore all stays while our destination guide is refreshed.</p>
         <a href="/listings" class="btn btn-dark">Explore stays</a>
       </div>
@@ -44,14 +44,15 @@
         <% _dests.forEach(function(dest, i) { %>
           <div class="col" data-reveal>
             <article class="dest-guide-card h-100">
-              <a href="/listings?search=<%= encodeURIComponent(dest.name) %>" class="dest-guide-media" aria-label="Browse stays in <%= dest.name %>">
-                <img src="<%= dest.image %>" alt="<%= dest.name %>, <%= dest.country %>" loading="lazy">
+              <% const _destImg = responsiveImage(dest.image, { widths: [400, 640, 900], sizes: '(max-width: 767px) 92vw, (max-width: 991px) 46vw, 30vw', quality: 60 }); %>
+              <a href="/listings?search=<%= encodeURIComponent(dest.name) %>" class="dest-guide-media">
+                <img src="<%= _destImg.src %>" srcset="<%= _destImg.srcset %>" sizes="<%= _destImg.sizes %>" alt="<%= dest.name %>, <%= dest.country %>" loading="lazy" decoding="async">
                 <span class="dest-card-count"><%= dest.count %> stay<%= dest.count === 1 ? '' : 's' %></span>
                 <span class="dest-guide-country"><%= dest.country %></span>
               </a>
               <div class="dest-guide-body">
                 <div class="d-flex align-items-start justify-content-between gap-2">
-                  <h3 class="mb-1"><%= dest.name %></h3>
+                  <h2 class="h4 mb-1"><%= dest.name %></h2>
                   <span class="dest-guide-index"><%= String(i + 1).padStart(2, '0') %></span>
                 </div>
                 <p class="dest-guide-tag"><%= dest.tagline %></p>

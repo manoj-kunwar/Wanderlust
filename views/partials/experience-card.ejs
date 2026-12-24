@@ -2,11 +2,15 @@
   const _expImg = (exp.image && exp.image.url) ? exp.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80';
   const _expCat = (exp.category || 'experience').replace(/-/g, ' ');
   const _expRating = (exp.rating && Number(exp.rating) > 0) ? Number(exp.rating).toFixed(1) : 'New';
+  const _expSizes = (typeof cardImageSizes !== 'undefined' && cardImageSizes)
+    ? cardImageSizes
+    : '(max-width: 575px) 92vw, (max-width: 991px) 46vw, 380px';
+  const _expImgObj = responsiveImage(_expImg, { widths: [400, 640, 960], sizes: _expSizes, quality: 62 });
 %>
 <article class="exp-card">
   <div class="exp-media">
     <a href="/experiences/<%= exp._id %>" aria-label="View <%= exp.title %>">
-      <img src="<%= _expImg %>" alt="<%= exp.title %>" loading="lazy">
+      <img src="<%= _expImgObj.src %>" srcset="<%= _expImgObj.srcset %>" sizes="<%= _expImgObj.sizes %>" width="640" height="440" alt="<%= exp.title %>" loading="lazy" decoding="async">
     </a>
     <div class="exp-badge">
       <span class="stay-chip"><i class="fa-regular fa-clock"></i> <%= exp.duration || 'Half day' %></span>
