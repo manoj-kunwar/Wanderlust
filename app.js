@@ -153,6 +153,7 @@ app.get("/healthz", async (req, res) => {
     status: healthy ? "ok" : "degraded",
     database,
     databaseName: healthy ? mongoose.connection.name : null,
+    clusterHost: healthy ? mongoose.connection.host : null,
     data,
     config: {
       ATLASDB_URL: atlasConfigured,
