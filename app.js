@@ -69,7 +69,7 @@ app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "/public")));
 
 // Health check (Render / uptime monitors). Reports connection state only — never secrets.
-app.get("/healthz", (req, res) => {
+app.get("/healthz", async (req, res) => {
   const states = ["disconnected", "connected", "connecting", "disconnecting"];
   const database = states[mongoose.connection.readyState] || "unknown";
   const healthy = database === "connected";
@@ -79,9 +79,25 @@ app.get("/healthz", (req, res) => {
     Boolean(process.env.CLOUD_API_KEY || process.env.CLOUDINARY_KEY) &&
     Boolean(process.env.CLOUD_API_SECRET || process.env.CLOUDINARY_SECRET);
 
+  let data = null;
+  if (healthy) {
+    try {
+      const [listings, users, experiences] = await Promise.all([
+        require("./models/listing").countDocuments(),
+        require("./models/user").countDocuments(),
+        require("./models/experience").countDocuments(),
+      ]);
+      data = { listings, users, experiences };
+    } catch (e) {
+      data = { error: true };
+    }
+  }
+
   res.status(healthy ? 200 : 503).json({
     status: healthy ? "ok" : "degraded",
     database,
+    databaseName: healthy ? mongoose.connection.name : null,
+    data,
     config: {
       ATLASDB_URL: atlasConfigured,
       SESSION_SECRET: Boolean((process.env.SESSION_SECRET || "").trim()),
