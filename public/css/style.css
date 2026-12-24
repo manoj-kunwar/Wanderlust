@@ -1196,8 +1196,10 @@ hr { border-color: var(--line); opacity: 1; }
 .badge-soft { background: var(--paper-2); color: var(--ink-soft); border: 1px solid var(--line); }
 
 /* ── REVEAL ANIMATION ─────────────────────────────────────────────────── */
-html.wl-js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
-html.wl-js [data-reveal].is-visible { opacity: 1; transform: none; }
+/* Reveal on scroll: keep content at full opacity so text never renders faded
+   (better contrast, no audit flake, no invisible content if JS is slow). */
+html.wl-js [data-reveal] { transform: translateY(18px); transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+html.wl-js [data-reveal].is-visible { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   html.wl-js [data-reveal] { opacity: 1; transform: none; transition: none; }
