@@ -1,0 +1,177 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+    <div>
+      <a href="/host/dashboard" class="text-decoration-none small text-muted"><i class="fa-solid fa-arrow-left me-1"></i> Host Dashboard</a>
+      <h2 class="fw-bold mt-1 mb-0">Availability & Calendar Management</h2>
+      <p class="text-muted small mb-0">Manage open dates, block maintenance periods, and view scheduled guest stays.</p>
+    </div>
+
+    <!-- Property Selector Dropdown -->
+    <% if (myListings && myListings.length > 0) { %>
+      <form action="/host/calendar" method="GET" class="d-flex align-items-center gap-2">
+        <label class="small text-muted fw-bold text-nowrap">Property:</label>
+        <select name="listingId" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
+          <% for (let l of myListings) { %>
+            <option value="<%= l._id %>" <%= selectedListing && selectedListing._id.equals(l._id) ? 'selected' : '' %>>
+              <%= l.title %>
+            </option>
+          <% } %>
+        </select>
+      </form>
+    <% } %>
+  </div>
+
+  <% if (!selectedListing) { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📅</div>
+      <h4 class="fw-bold mb-2">No Property Selected</h4>
+      <p class="text-muted small mb-4">You need at least one published listing to manage availability.</p>
+      <a href="/listings/new" class="btn btn-dark rounded-pill px-4">Create a Listing</a>
+    </div>
+  <% } else { %>
+
+    <div class="row g-4">
+
+      <!-- LEFT: CALENDAR OVERVIEW -->
+      <div class="col-lg-8">
+        <div class="card border rounded-4 p-4 shadow-sm bg-white mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold mb-0"><%= selectedListing.title %></h5>
+            <!-- Color Key Legend -->
+            <div class="d-flex gap-3 small">
+              <span class="d-flex align-items-center gap-1"><span class="badge bg-success rounded-circle p-1"> </span> Available</span>
+              <span class="d-flex align-items-center gap-1"><span class="badge bg-danger rounded-circle p-1"> </span> Booked</span>
+              <span class="d-flex align-items-center gap-1"><span class="badge bg-secondary rounded-circle p-1"> </span> Blocked</span>
+            </div>
+          </div>
+
+          <!-- Upcoming 30 Days Grid -->
+          <div class="p-3 bg-light rounded-4 mb-4">
+            <h6 class="fw-bold small text-uppercase text-secondary mb-3">Next 30 Days Outlook</h6>
+            <div class="row row-cols-3 row-cols-sm-5 row-cols-md-6 g-2 text-center" style="font-size: 0.8rem;">
+              <%
+                const now = new Date();
+                const bookedDatesMap = new Set();
+                bookings.forEach(b => {
+                  let d = new Date(b.checkIn);
+                  while (d < new Date(b.checkOut)) {
+                    bookedDatesMap.add(d.toDateString());
+                    d.setDate(d.getDate() + 1);
+                  }
+                });
+
+                const hostBlockedSet = new Set((selectedListing.blockedDates || []).map(d => new Date(d).toDateString()));
+
+                for (let i = 0; i < 30; i++) {
+                  const day = new Date();
+                  day.setDate(now.getDate() + i);
+                  const dayStr = day.toDateString();
+                  const isBooked = bookedDatesMap.has(dayStr);
+                  const isBlocked = hostBlockedSet.has(dayStr);
+                  let bgClass = "bg-white text-dark border";
+                  let statusLabel = "Available";
+                  if (isBooked) {
+                    bgClass = "bg-danger text-white border-danger";
+                    statusLabel = "Booked";
+                  } else if (isBlocked) {
+                    bgClass = "bg-secondary text-white border-secondary";
+                    statusLabel = "Blocked";
+                  } else {
+                    bgClass = "bg-success bg-opacity-10 text-success border-success border-opacity-25";
+                  }
+              %>
+                <div class="col">
+                  <div class="p-2 rounded-3 <%= bgClass %>" style="min-height: 58px;">
+                    <div class="fw-bold"><%= day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %></div>
+                    <div style="font-size: 0.65rem;"><%= statusLabel %></div>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Active Bookings Summary -->
+          <h6 class="fw-bold small text-uppercase text-secondary mb-2">Confirmed Reservations (<%= bookings.length %>)</h6>
+          <% if (bookings.length === 0) { %>
+            <p class="text-muted small mb-0">No active bookings for this property.</p>
+          <% } else { %>
+            <ul class="list-group list-group-flush small">
+              <% for (let b of bookings) { %>
+                <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong><%= b.user ? b.user.username : 'Guest' %></strong>
+                    <span class="text-muted"> — <%= new Date(b.checkIn).toLocaleDateString() %> to <%= new Date(b.checkOut).toLocaleDateString() %> (<%= b.nights %> nights)</span>
+                  </div>
+                  <span class="badge bg-success rounded-pill">Confirmed</span>
+                </li>
+              <% } %>
+            </ul>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- RIGHT: BLOCK / UNBLOCK CONTROLS -->
+      <div class="col-lg-4">
+        
+        <!-- Block Dates Card -->
+        <div class="card border rounded-4 p-4 shadow-sm bg-white mb-4">
+          <h5 class="fw-bold mb-2"><i class="fa-solid fa-ban text-danger me-2"></i>Block Dates</h5>
+          <p class="text-muted small mb-3">Close dates for maintenance, private use, or renovations.</p>
+
+          <form action="/host/calendar/block" method="POST">
+            <input type="hidden" name="listingId" value="<%= selectedListing._id %>">
+            
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Start Date</label>
+              <input type="date" name="startDate" class="form-control rounded-3" required id="blockStart">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">End Date</label>
+              <input type="date" name="endDate" class="form-control rounded-3" required id="blockEnd">
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 rounded-pill py-2">
+              Block Date Range
+            </button>
+          </form>
+        </div>
+
+        <!-- Unblock Dates Card -->
+        <div class="card border rounded-4 p-4 shadow-sm bg-white">
+          <h5 class="fw-bold mb-2"><i class="fa-solid fa-lock-open text-success me-2"></i>Unblock Dates</h5>
+          <p class="text-muted small mb-3">Re-open previously blocked dates to guests.</p>
+
+          <% if (!selectedListing.blockedDates || selectedListing.blockedDates.length === 0) { %>
+            <p class="text-muted small mb-0">No dates are currently blocked.</p>
+          <% } else { %>
+            <form action="/host/calendar/unblock" method="POST">
+              <input type="hidden" name="listingId" value="<%= selectedListing._id %>">
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Select Blocked Date</label>
+                <select name="dateToUnblock" class="form-select rounded-3">
+                  <option value="all">Unblock All Dates</option>
+                  <% for (let d of selectedListing.blockedDates) { %>
+                    <option value="<%= d %>"><%= new Date(d).toLocaleDateString() %></option>
+                  <% } %>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-outline-success w-100 rounded-pill py-2">
+                Unblock Selected
+              </button>
+            </form>
+          <% } %>
+        </div>
+
+      </div>
+
+    </div>
+
+  <% } %>
+
+</div>

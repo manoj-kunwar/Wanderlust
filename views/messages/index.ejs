@@ -1,0 +1,58 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">Messages</h2>
+          <p class="text-muted small mb-0">Communicate directly with hosts and guests about reservations and inquiries.</p>
+        </div>
+      </div>
+
+      <% if (conversations.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">💬</div>
+          <h4 class="fw-bold mb-2">No messages yet.</h4>
+          <p class="text-muted small mb-4">When you reach out to a host or receive booking inquiries, your message threads will show up here.</p>
+          <a href="/listings" class="btn btn-dark rounded-pill px-4">Browse Stays</a>
+        </div>
+      <% } else { %>
+        <div class="list-group rounded-4 overflow-hidden border shadow-sm">
+          <% for (let conv of conversations) { %>
+            <a href="/messages/<%= conv.conversationId %>" class="list-group-item list-group-item-action p-3 d-flex align-items-center justify-content-between gap-3 bg-white">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm flex-shrink-0"
+                     style="width: 46px; height: 46px; background: var(--primary-gradient); font-size: 1.1rem;">
+                  <%= conv.otherUser ? conv.otherUser.username.charAt(0).toUpperCase() : 'U' %>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <h6 class="fw-bold mb-0 text-dark"><%= conv.otherUser ? conv.otherUser.username : 'User' %></h6>
+                    <% if (conv.unreadCount > 0) { %>
+                      <span class="badge bg-danger rounded-pill"><%= conv.unreadCount %> new</span>
+                    <% } %>
+                  </div>
+                  <div class="text-muted small text-truncate mt-1" style="max-width: 380px;">
+                    <%= conv.lastMessage ? conv.lastMessage.text : '' %>
+                  </div>
+                  <% if (conv.listing) { %>
+                    <div class="text-secondary small mt-1" style="font-size: 0.75rem;">
+                      <i class="fa-solid fa-house-chimney me-1"></i><%= conv.listing.title %>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+              <div class="text-muted small text-end flex-shrink-0" style="font-size: 0.75rem;">
+                <%= conv.lastMessage ? new Date(conv.lastMessage.createdAt).toLocaleDateString() : '' %>
+                <i class="fa-solid fa-chevron-right ms-2 text-secondary"></i>
+              </div>
+            </a>
+          <% } %>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+</div>

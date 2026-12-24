@@ -1,0 +1,88 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+      <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+        <h2 class="fw-bold mb-1">Host an Experience on Wanderlust</h2>
+        <p class="text-muted small mb-4">Share your passion, craft, or outdoor adventures with travelers from around the world.</p>
+
+        <form action="/experiences" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Experience Title <span class="text-danger">*</span></label>
+            <input type="text" name="experience[title]" placeholder="e.g. Scuba Diving & Marine Exploration at Grand Island" class="form-control rounded-3" required>
+            <div class="invalid-feedback">Please enter a title.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Description <span class="text-danger">*</span></label>
+            <textarea name="experience[description]" rows="4" placeholder="Describe the itinerary, sights, what makes this experience special..." class="form-control rounded-3" required></textarea>
+            <div class="invalid-feedback">Please describe the experience.</div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Category <span class="text-danger">*</span></label>
+              <select name="experience[category]" class="form-select rounded-3" required>
+                <option value="adventure" selected>🧗 Adventure</option>
+                <option value="water-sports">🌊 Water Sports</option>
+                <option value="cooking">🍳 Cooking Class</option>
+                <option value="city-tours">🏙️ City Tour</option>
+                <option value="hiking">🥾 Hiking & Trekking</option>
+                <option value="boat-tours">⛵ Boat Tour</option>
+                <option value="photography">📸 Photography</option>
+                <option value="workshops">🎨 Artisan Workshop</option>
+                <option value="wellness">🧘 Wellness & Yoga</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Price per person (₹) <span class="text-danger">*</span></label>
+              <input type="number" name="experience[price]" placeholder="2500" min="0" class="form-control rounded-3" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Duration</label>
+              <input type="text" name="experience[duration]" placeholder="e.g. 3 hours or Full Day" value="3 hours" class="form-control rounded-3" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Max Capacity (Guests)</label>
+              <input type="number" name="experience[capacity]" min="1" value="8" class="form-control rounded-3" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Location / City <span class="text-danger">*</span></label>
+              <input type="text" name="experience[location]" placeholder="e.g. Goa" class="form-control rounded-3" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Country <span class="text-danger">*</span></label>
+              <input type="text" name="experience[country]" placeholder="e.g. India" value="India" class="form-control rounded-3" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">What's Included (Comma-separated)</label>
+            <input type="text" name="experience[included]" placeholder="Certified Guide, Equipment, Refreshments" value="Certified Guide, All Equipment" class="form-control rounded-3">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-bold">Cover Photo</label>
+            <input type="file" name="experience[image]" accept="image/*" class="form-control rounded-3">
+          </div>
+
+          <button type="submit" class="btn-primary-wander w-100 py-3 shadow">
+            Publish Experience
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

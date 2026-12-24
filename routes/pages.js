@@ -1,5 +1,17 @@
 const express = require("express");
 const router = express.Router();
+const homeController = require("../controllers/home");
+const wrapAsync = require("../utils/wrapAsync");
+
+// Home Page
+router.get("/", wrapAsync(homeController.renderHome));
+
+// Destinations Guide
+router.get("/destinations", wrapAsync(homeController.renderDestinations));
+
+// Trust & Safety
+router.get("/trust", homeController.renderTrustSafety);
+router.get("/safety", homeController.renderTrustSafety);
 
 // Help Centre
 router.get("/help",          (req, res) => res.render("pages/help"));

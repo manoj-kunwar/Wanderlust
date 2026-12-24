@@ -1,13 +1,17 @@
 {
-  "name": "roamly",
-  "version": "1.0.0",
-  "description": "Airbnb clone project",
+  "name": "wanderlust",
+  "version": "2.0.0",
+  "description": "Wanderlust — Complete Travel Planning & Booking Ecosystem",
   "type": "commonjs",
   "engines": {
     "node": "20.x"
   },
   "scripts": {
-    "start": "node app.js"
+    "start": "node app.js",
+    "build": "node scripts/build.js",
+    "check": "node scripts/build.js && node test_wanderlust.js",
+    "make-admin": "node scripts/make-admin.js",
+    "test": "node test_wanderlust.js"
   },
   "dependencies": {
     "@mapbox/mapbox-sdk": "^0.16.2",

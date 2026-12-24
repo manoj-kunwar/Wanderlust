@@ -1,0 +1,66 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+        <div>
+          <h2 class="fw-bold mb-1">Notifications</h2>
+          <p class="text-muted small mb-0">Stay updated on your reservations, host replies, and journey alerts.</p>
+        </div>
+        <% if (notifications && notifications.length > 0) { %>
+          <div class="d-flex gap-2">
+            <form action="/notifications/mark-all-read" method="POST">
+              <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3">Mark All Read</button>
+            </form>
+            <form action="/notifications/clear-all" method="POST" onsubmit="return confirm('Clear all notifications?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Clear</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (!notifications || notifications.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">🔔</div>
+          <h4 class="fw-bold mb-2">No notifications.</h4>
+          <p class="text-muted small">You're all caught up! Updates regarding your bookings and messages will appear here.</p>
+        </div>
+      <% } else { %>
+        <div class="list-group rounded-4 overflow-hidden border shadow-sm">
+          <% for (let n of notifications) { %>
+            <% const typeIcons = {
+              'booking': 'fa-calendar-check text-success',
+              'cancellation': 'fa-calendar-xmark text-danger',
+              'message': 'fa-comment-dots text-primary',
+              'review': 'fa-star text-warning',
+              'system': 'fa-bell text-secondary'
+            }; %>
+            <a href="/notifications/<%= n._id %>/read" class="list-group-item list-group-item-action p-3 d-flex align-items-center justify-content-between gap-3 <%= n.read ? 'bg-white' : 'bg-light' %>">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fs-5 shadow-sm bg-white"
+                     style="width: 44px; height: 44px; flex-shrink: 0;">
+                  <i class="fa-solid <%= typeIcons[n.type] || 'fa-bell text-secondary' %>"></i>
+                </div>
+                <div>
+                  <div class="fw-bold small text-dark d-flex align-items-center gap-2">
+                    <span><%= n.title %></span>
+                    <% if (!n.read) { %>
+                      <span class="badge bg-danger rounded-pill" style="font-size: 0.6rem;">NEW</span>
+                    <% } %>
+                  </div>
+                  <div class="text-muted small mt-1"><%= n.message %></div>
+                </div>
+              </div>
+              <div class="text-muted small text-end flex-shrink-0" style="font-size: 0.72rem;">
+                <%= new Date(n.createdAt).toLocaleDateString() %>
+              </div>
+            </a>
+          <% } %>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+</div>

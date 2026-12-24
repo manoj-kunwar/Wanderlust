@@ -1,0 +1,125 @@
+<% layout("layouts/boilerplate") %>
+
+<%
+  const _exps = Array.isArray(experiences) ? experiences : [];
+  const _cats = [
+    { slug: 'all', label: 'All experiences', icon: 'fa-border-all' },
+    { slug: 'adventure', label: 'Adventure', icon: 'fa-person-hiking' },
+    { slug: 'water-sports', label: 'Water sports', icon: 'fa-water' },
+    { slug: 'cooking', label: 'Cooking classes', icon: 'fa-utensils' },
+    { slug: 'city-tours', label: 'City tours', icon: 'fa-building-columns' },
+    { slug: 'hiking', label: 'Hiking trails', icon: 'fa-mountain-sun' },
+    { slug: 'boat-tours', label: 'Boat tours', icon: 'fa-sailboat' },
+    { slug: 'photography', label: 'Photography', icon: 'fa-camera-retro' },
+    { slug: 'wellness', label: 'Wellness & yoga', icon: 'fa-spa' }
+  ];
+  const _activeCat = _cats.find(function(c) { return c.slug === (category || 'all'); }) || _cats[0];
+  const _hasFilters = !!((search && search.trim()) || maxPrice);
+%>
+
+<!-- PAGE HEADER -->
+<section class="page-head pb-2">
+  <div class="container">
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <span>Experiences</span>
+    </nav>
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow">Curated experiences</span>
+        <h1>Do something <span class="italic-accent">worth remembering</span>.</h1>
+        <p class="mt-3" style="max-width: 600px;">
+          Small-group adventures, local food rituals and hidden-corner tours led by certified hosts who know their place inside out.
+        </p>
+      </div>
+      <div class="col-lg-4">
+        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+          <a href="/experiences/new" class="btn-primary-wander"><i class="fa-solid fa-plus"></i> Host an experience</a>
+          <a href="/ai-planner" class="btn-secondary-wander"><i class="fa-solid fa-wand-magic-sparkles"></i> Add to a trip</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY RAIL -->
+<div class="border-top border-bottom my-4" style="background: rgba(255,255,255,.55);">
+  <div class="container py-2">
+    <div class="category-strip">
+      <% _cats.forEach(function(c) { const active = (category || 'all') === c.slug; %>
+        <a class="category-chip <%= active ? 'active' : '' %>" href="/experiences<%= c.slug === 'all' ? '' : '?category=' + c.slug %>">
+          <i class="fa-solid <%= c.icon %>"></i> <%= c.label %>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH + GRID -->
+<section class="pb-5">
+  <div class="container">
+
+    <!-- Filter bar -->
+    <form action="/experiences" method="GET" class="filter-bar mb-4" role="search" aria-label="Filter experiences">
+      <% if (category && category !== 'all') { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+      <div class="filter-bar-field flex-grow-1">
+        <label for="expSearch"><i class="fa-solid fa-magnifying-glass"></i> Search</label>
+        <input id="expSearch" type="text" name="search" placeholder="Scuba, food tour, trekking, kayaking…" value="<%= search || '' %>">
+      </div>
+      <div class="filter-bar-divider d-none d-md-block"></div>
+      <div class="filter-bar-field" style="max-width: 210px;">
+        <label for="expMaxPrice"><i class="fa-solid fa-indian-rupee-sign"></i> Max price</label>
+        <input id="expMaxPrice" type="number" name="maxPrice" min="0" placeholder="Any budget" value="<%= maxPrice || '' %>">
+      </div>
+      <button type="submit" class="btn btn-dark"><i class="fa-solid fa-sliders"></i> Apply</button>
+      <% if (_hasFilters) { %><a href="/experiences<%= category && category !== 'all' ? '?category=' + category : '' %>" class="btn btn-outline-dark">Clear</a><% } %>
+    </form>
+
+    <!-- Result summary -->
+    <div class="listing-toolbar">
+      <div class="count">
+        <strong><%= _exps.length %></strong> experience<%= _exps.length === 1 ? '' : 's' %>
+        <% if (_activeCat.slug !== 'all') { %> in <span class="fw-bold text-dark"><%= _activeCat.label %></span><% } %>
+      </div>
+      <% if (_hasFilters) { %>
+        <div class="active-filters mb-0">
+          <% if (search && search.trim()) { %><a class="filter-pill" href="/experiences?<%= category && category !== 'all' ? 'category=' + category : '' %>"><%= search %> <i class="fa-solid fa-xmark"></i></a><% } %>
+          <% if (maxPrice) { %><a class="filter-pill" href="/experiences?<%= category && category !== 'all' ? 'category=' + category : '' %>">Under ₹<%= Number(maxPrice).toLocaleString('en-IN') %> <i class="fa-solid fa-xmark"></i></a><% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (_exps.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="fa-solid fa-ticket"></i></div>
+        <h4>No experiences match that search — yet.</h4>
+        <p class="text-muted mx-auto mb-4" style="max-width: 440px;">
+          Try clearing your filters, exploring another category, or host the first experience of its kind in your neighbourhood.
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <a href="/experiences" class="btn btn-dark"><i class="fa-solid fa-rotate-left"></i> All experiences</a>
+          <a href="/experiences/new" class="btn btn-outline-danger"><i class="fa-solid fa-plus"></i> Host an experience</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4">
+        <% _exps.forEach(function(exp) { %>
+          <div class="col" data-reveal>
+            <%- include("../partials/experience-card", { exp: exp }) %>
+          </div>
+        <% }); %>
+        <% if (_exps.length < 3) { %>
+          <div class="col" data-reveal>
+            <div class="host-promo h-100">
+              <span class="eyebrow">Share what you love</span>
+              <h3>Turn your local knowledge into an <em>unforgettable</em> experience.</h3>
+              <p>Lead a sunrise kayak, a home-cooked supper club or a hidden-street food walk. We handle the bookings, messages and payouts.</p>
+              <a href="/experiences/new" class="btn-primary-wander"><i class="fa-solid fa-plus"></i> Host an experience</a>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+  </div>
+</section>

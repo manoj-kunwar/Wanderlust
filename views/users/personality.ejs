@@ -1,0 +1,62 @@
+<% layout("layouts/boilerplate") %>
+
+<%
+  const options = [
+    { name: "Adventure", icon: "🧗", desc: "Hiking, water sports, adrenaline, and remote trails" },
+    { name: "Beach", icon: "🏖️", desc: "Oceanfront relaxation, coastal sunsets, and sea breezes" },
+    { name: "Luxury", icon: "💎", desc: "Five-star amenities, private pools, and elite service" },
+    { name: "Budget", icon: "💰", desc: "Smart value, friendly hostels, and affordable gems" },
+    { name: "Nature", icon: "🍃", desc: "National parks, wildlife sanctuaries, and organic retreats" },
+    { name: "Food", icon: "🍲", desc: "Street food safaris, farm-to-table dining, and wine tasting" },
+    { name: "Photography", icon: "📸", desc: "Golden hour viewpoints, drone vistas, and architecture" },
+    { name: "Family", icon: "👨‍👩‍👧‍👦", desc: "Kid-friendly spaces, spacious villas, and safe fun" },
+    { name: "Couple", icon: "💑", desc: "Intimate getaways, private hot tubs, and romantic spots" },
+    { name: "Solo", icon: "🎒", desc: "Freedom, self-discovery, and meeting global travelers" },
+    { name: "Culture", icon: "🏛️", desc: "Historic palaces, artisan workshops, and heritage walks" }
+  ];
+%>
+
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container" style="max-width: 940px;">
+
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <a href="/profile">Profile</a> <i class="fa-solid fa-chevron-right"></i>
+      <span>Travel personality</span>
+    </nav>
+
+    <div class="text-center mb-4 mb-lg-5">
+      <span class="eyebrow" style="justify-content:center;">Personalized discovery</span>
+      <h1>What kind of traveler are <span class="italic-accent">you</span>?</h1>
+      <p class="mx-auto" style="max-width: 560px;">
+        Select the styles and vibes that match how you love to explore. Wanderlust will tailor recommendations, home feeds, and AI itineraries specifically for you.
+      </p>
+    </div>
+
+    <form action="/travel-personality" method="POST">
+      <div class="row row-cols-1 row-cols-sm-2 g-3 mb-4">
+        <% options.forEach(function(opt) { const checked = currentTraits.includes(opt.name); %>
+          <div class="col">
+            <label class="trait-card" for="trait_<%= opt.name %>">
+              <input type="checkbox" name="traits" value="<%= opt.name %>" id="trait_<%= opt.name %>" <%= checked ? 'checked' : '' %>>
+              <span class="trait-icon" aria-hidden="true"><%= opt.icon %></span>
+              <span class="trait-copy">
+                <strong><%= opt.name %></strong>
+                <small><%= opt.desc %></small>
+              </span>
+              <span class="trait-check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+            </label>
+          </div>
+        <% }); %>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
+        <button type="submit" class="btn-primary-wander px-4 py-3">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Save my travel personality
+        </button>
+        <a href="/profile" class="btn-secondary-wander">Back to profile</a>
+      </div>
+    </form>
+
+  </div>
+</section>

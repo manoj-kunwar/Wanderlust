@@ -1,237 +1,302 @@
- <% layout("layouts/boilerplate") %>
-    <%= success %>
+<% layout("layouts/boilerplate") %>
 
+<%
+  const _q = (typeof query !== 'undefined' && query) ? query : {};
+  const _selectedAmenities = Array.isArray(_q.amenities) ? _q.amenities : (_q.amenities ? [_q.amenities] : []);
+  const _hasAmenity = (a) => _selectedAmenities.includes(a);
+  const _categoryName = category ? category.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : '';
+  const _hasActiveFilters = !!(_q.minPrice || _q.maxPrice || _q.guests || _q.ecoFriendly || _selectedAmenities.length || _q.minRating || _q.checkIn || _q.checkOut);
+  const _hasAnyCriteria = _hasActiveFilters || !!category || !!(search && search.trim());
 
+  const _cleanQuery = {};
+  Object.keys(_q).forEach(function(k) {
+    const v = _q[k];
+    if (v !== '' && v !== undefined && v !== null && !(Array.isArray(v) && v.length === 0)) _cleanQuery[k] = v;
+  });
+  function filterUrl(omitKey, omitVal) {
+    const p = new URLSearchParams();
+    Object.keys(_cleanQuery).forEach(function(k) {
+      if (k === omitKey) {
+        if (Array.isArray(_cleanQuery[k]) && omitVal !== undefined) {
+          _cleanQuery[k].filter(function(v) { return v !== omitVal; }).forEach(function(v) { p.append(k, v); });
+        }
+        return;
+      }
+      const v = _cleanQuery[k];
+      if (Array.isArray(v)) v.forEach(function(x) { p.append(k, x); });
+      else p.append(k, v);
+    });
+    const s = p.toString();
+    return '/listings' + (s ? '?' + s : '');
+  }
+
+  const _cats = [
+    { slug: '', label: 'All stays', icon: 'fa-house' },
+    { slug: 'trending', label: 'Trending', icon: 'fa-fire' },
+    { slug: 'beach', label: 'Beach', icon: 'fa-umbrella-beach' },
+    { slug: 'mountains', label: 'Mountains', icon: 'fa-mountain' },
+    { slug: 'adventure', label: 'Adventure', icon: 'fa-person-hiking' },
+    { slug: 'luxury', label: 'Luxury', icon: 'fa-gem' },
+    { slug: 'budget', label: 'Budget', icon: 'fa-wallet' },
+    { slug: 'family', label: 'Family', icon: 'fa-people-roof' },
+    { slug: 'couples', label: 'Couples', icon: 'fa-heart' },
+    { slug: 'solo', label: 'Solo', icon: 'fa-user-astronaut' },
+    { slug: 'nature', label: 'Nature', icon: 'fa-leaf' },
+    { slug: 'food', label: 'Food & Wine', icon: 'fa-utensils' },
+    { slug: 'iconic-cities', label: 'Iconic Cities', icon: 'fa-mountain-city' },
+    { slug: 'amazing-pools', label: 'Amazing Pools', icon: 'fa-person-swimming' },
+    { slug: 'castles', label: 'Castles', icon: 'fa-chess-rook' },
+    { slug: 'camping', label: 'Camping', icon: 'fa-campground' },
+    { slug: 'domes', label: 'Domes', icon: 'fa-igloo' },
+    { slug: 'boats', label: 'Boats', icon: 'fa-ship' },
+    { slug: 'farms', label: 'Farms', icon: 'fa-tractor' },
+    { slug: 'arctic', label: 'Arctic', icon: 'fa-snowflake' }
+  ];
+  const _amenityOptions = ['Wifi', 'Pool', 'Kitchen', 'Free parking', 'Air conditioning', 'TV'];
+%>
+
+<!-- ── PAGE HEAD + SEARCH ───────────────────────────────────────────────── -->
+<section class="page-head">
+  <div class="container-fluid px-3 px-md-5">
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <a href="/listings">Stays</a>
+      <% if (category) { %> <i class="fa-solid fa-chevron-right"></i> <span><%= _categoryName %></span><% } %>
+    </nav>
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-3">
+      <div>
+        <span class="eyebrow">Curated stays</span>
+        <h1>
+          <% if (search && search.trim()) { %>
+            Stays matching <span class="italic-accent">“<%= search %>”</span>
+          <% } else if (category) { %>
+            <%= _categoryName %> stays
+          <% } else { %>
+            Find your next <span class="italic-accent">great stay</span>.
+          <% } %>
+        </h1>
+        <p><%= allListings.length %> stay<%= allListings.length === 1 ? '' : 's' %> ready to book. Thoughtfully verified, transparently priced.</p>
+      </div>
+    </div>
+
+    <!-- Inline search + sort form -->
+    <div class="listing-toolbar mt-4 mb-0">
+      <form action="/listings" method="GET" class="search-inline" role="search">
+        <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+        <% ['guests','checkIn','checkOut','minPrice','maxPrice','minRating','ecoFriendly','sort'].forEach(function(k) { if (_q[k]) { %><input type="hidden" name="<%= k %>" value="<%= _q[k] %>"><% } }); %>
+        <% _selectedAmenities.forEach(function(a) { %><input type="hidden" name="amenities" value="<%= a %>"><% }); %>
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" name="search" value="<%= search || '' %>" placeholder="Search by city, country or stay name…" aria-label="Search stays" autocomplete="off">
+        <button type="submit" class="btn btn-dark btn-sm">Search</button>
+      </form>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button class="btn btn-outline-dark btn-sm mobile-filter-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel" aria-expanded="<%= _hasActiveFilters ? 'true' : 'false' %>" aria-controls="filterPanel">
+          <i class="fa-solid fa-sliders"></i> Filters
+          <% if (_hasActiveFilters) { %><span class="badge bg-danger"><%= [_q.minPrice, _q.maxPrice, _q.guests, _q.ecoFriendly, _q.minRating, _selectedAmenities.length].filter(Boolean).length %></span><% } %>
+        </button>
+        <div class="sort-wrap">
+          <label for="sortSelect">Sort</label>
+          <select id="sortSelect" name="sort" form="sortForm" class="form-select" aria-label="Sort stays">
+            <option value="" <%= !_q.sort ? 'selected' : '' %>>Newest first</option>
+            <option value="price-low" <%= _q.sort === 'price-low' ? 'selected' : '' %>>Price: low to high</option>
+            <option value="price-high" <%= _q.sort === 'price-high' ? 'selected' : '' %>>Price: high to low</option>
+            <option value="eco" <%= _q.sort === 'eco' ? 'selected' : '' %>>Eco score</option>
+          </select>
+        </div>
+        <form id="sortForm" action="/listings" method="GET" class="d-none">
+          <% Object.keys(_cleanQuery).forEach(function(k) { const v = _cleanQuery[k]; if (k === 'sort') return; if (Array.isArray(v)) v.forEach(function(x) { %><input type="hidden" name="<%= k %>" value="<%= x %>"><% }); else { %><input type="hidden" name="<%= k %>" value="<%= v %>"><% } }); %>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORY RAIL ────────────────────────────────────────────────────── -->
+<div class="border-top border-bottom" style="background: rgba(255,255,255,.55);">
+  <div class="container-fluid px-3 px-md-5 py-2">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-light border rounded-circle d-none d-md-inline-flex align-items-center justify-content-center flex-shrink-0" type="button"
+              onclick="document.getElementById('catScroller').scrollBy({ left: -240, behavior: 'smooth' })" aria-label="Scroll categories left" style="width:34px;height:34px;padding:0;">
+        <i class="fa-solid fa-chevron-left" style="font-size:.7rem;"></i>
+      </button>
+      <div class="category-strip flex-grow-1" id="catScroller">
+        <% _cats.forEach(function(c) { const active = c.slug === (category || ''); %>
+          <a class="category-chip <%= active ? 'active' : '' %>" href="/listings<%= c.slug ? '?category=' + c.slug : '' %>">
+            <i class="fa-solid <%= c.icon %>"></i> <%= c.label %>
+          </a>
+        <% }); %>
+      </div>
+      <button class="btn btn-sm btn-light border rounded-circle d-none d-md-inline-flex align-items-center justify-content-center flex-shrink-0" type="button"
+              onclick="document.getElementById('catScroller').scrollBy({ left: 240, behavior: 'smooth' })" aria-label="Scroll categories right" style="width:34px;height:34px;padding:0;">
+        <i class="fa-solid fa-chevron-right" style="font-size:.7rem;"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULTS + FILTER RAIL ────────────────────────────────────────────── -->
+<section class="py-4 py-lg-5">
+  <div class="container-fluid px-3 px-md-5">
+    <div class="row g-4">
+
+      <!-- FILTER SIDEBAR -->
+      <aside class="col-lg-3">
+        <div class="collapse d-lg-block <%= (_hasActiveFilters && true) ? 'show' : '' %>" id="filterPanel">
+          <form action="/listings" method="GET" class="filter-panel" aria-label="Filter stays">
+            <% if (category) { %><input type="hidden" name="category" value="<%= category %>"><% } %>
+            <% if (search && search.trim()) { %><input type="hidden" name="search" value="<%= search %>"><% } %>
+            <% if (_q.sort) { %><input type="hidden" name="sort" value="<%= _q.sort %>"><% } %>
+            <% if (_q.checkIn) { %><input type="hidden" name="checkIn" value="<%= _q.checkIn %>"><% } %>
+            <% if (_q.checkOut) { %><input type="hidden" name="checkOut" value="<%= _q.checkOut %>"><% } %>
+
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="filter-title mb-0"><i class="fa-solid fa-sliders"></i> Refine your search</div>
+              <% if (_hasAnyCriteria) { %><a href="/listings<%= category ? '?category=' + category : '' %>" class="small fw-bold text-danger text-decoration-none">Clear</a><% } %>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-title" for="minPrice">Price per night (₹)</label>
+              <div class="d-flex align-items-center gap-2">
+                <input type="number" id="minPrice" name="minPrice" min="0" placeholder="Min" class="form-control form-control-sm" value="<%= _q.minPrice || '' %>">
+                <span class="text-muted small">–</span>
+                <input type="number" name="maxPrice" min="0" placeholder="Max" class="form-control form-control-sm" value="<%= _q.maxPrice || '' %>" aria-label="Maximum price">
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-title" for="guests">Guests</label>
+              <input type="number" id="guests" name="guests" min="1" max="32" placeholder="Any number of guests" class="form-control form-control-sm" value="<%= _q.guests || '' %>">
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-title" for="minRating">Guest rating</label>
+              <select name="minRating" id="minRating" class="form-select form-select-sm">
+                <option value="">Any rating</option>
+                <option value="4.5" <%= _q.minRating === '4.5' ? 'selected' : '' %>>4.5+ — Top rated</option>
+                <option value="4.0" <%= _q.minRating === '4.0' ? 'selected' : '' %>>4.0+ — Great</option>
+                <option value="3.5" <%= _q.minRating === '3.5' ? 'selected' : '' %>>3.5+ — Good</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <div class="filter-title">Amenities</div>
+              <% _amenityOptions.forEach(function(a) { %>
+                <label class="filter-check" for="am-<%= a.replace(/\s+/g, '-') %>">
+                  <input class="form-check-input mt-0" type="checkbox" name="amenities" value="<%= a %>" id="am-<%= a.replace(/\s+/g, '-') %>" <%= _hasAmenity(a) ? 'checked' : '' %>>
+                  <span><%= a %></span>
+                </label>
+              <% }); %>
+            </div>
+
+            <div class="filter-group">
+              <div class="filter-title">Sustainability</div>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" name="ecoFriendly" value="true" id="ecoSwitch" <%= (_q.ecoFriendly === 'true' || _q.ecoFriendly === 'on') ? 'checked' : '' %>>
+                <label class="form-check-label small fw-semibold" for="ecoSwitch">🌱 Eco score 75+ only</label>
+              </div>
+            </div>
+
+            <div class="filter-actions">
+              <a href="/listings<%= category ? '?category=' + category : '' %>" class="btn btn-outline-dark btn-sm">Reset</a>
+              <button type="submit" class="btn btn-dark btn-sm"><i class="fa-solid fa-check"></i> Apply filters</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tax toggle (desktop helper) -->
+        <div class="d-none d-lg-flex align-items-center gap-2 mt-3 px-2">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch">
+            <label class="form-check-label small fw-semibold text-muted" for="taxSwitch">Show total with 12% tax</label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RESULTS -->
+      <div class="col-lg-9">
+        <div class="listing-toolbar">
+          <div class="count">
+            <strong><%= allListings.length %></strong> stay<%= allListings.length === 1 ? '' : 's' %> found
+            <% if (search && search.trim()) { %> for “<%= search %>”<% } %>
+          </div>
+          <% if (_hasAnyCriteria) { %>
+            <a href="/listings" class="section-link"><i class="fa-solid fa-xmark"></i> Clear all</a>
+          <% } %>
+        </div>
+
+        <!-- Active filter pills -->
+        <% if (_hasAnyCriteria) { %>
+          <div class="active-filters">
+            <% if (category) { %>
+              <a class="filter-pill" href="<%= filterUrl('category') %>" title="Remove category filter"><%= _categoryName %> <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+            <% if (search && search.trim()) { %>
+              <a class="filter-pill" href="<%= filterUrl('search') %>" title="Remove search">“<%= search %>” <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+            <% if (_q.guests) { %>
+              <a class="filter-pill" href="<%= filterUrl('guests') %>" title="Remove guests filter"><%= _q.guests %>+ guests <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+            <% if (_q.minPrice) { %>
+              <a class="filter-pill" href="<%= filterUrl('minPrice') %>" title="Remove minimum price">Min ₹<%= Number(_q.minPrice).toLocaleString('en-IN') %> <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+            <% if (_q.maxPrice) { %>
+              <a class="filter-pill" href="<%= filterUrl('maxPrice') %>" title="Remove maximum price">Max ₹<%= Number(_q.maxPrice).toLocaleString('en-IN') %> <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+            <% if (_q.minRating) { %>
+              <a class="filter-pill" href="<%= filterUrl('minRating') %>" title="Remove rating filter"><%= _q.minRating %>+ rating <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+            <% if (_q.ecoFriendly === 'true' || _q.ecoFriendly === 'on') { %>
+              <a class="filter-pill" href="<%= filterUrl('ecoFriendly') %>" title="Remove eco filter">🌱 Eco friendly <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+            <% _selectedAmenities.forEach(function(a) { %>
+              <a class="filter-pill" href="<%= filterUrl('amenities', a) %>" title="Remove amenity filter"><%= a %> <i class="fa-solid fa-xmark"></i></a>
+            <% }); %>
+            <% if (_q.checkIn && _q.checkOut) { %>
+              <a class="filter-pill" href="<%= filterUrl('checkIn') %>" title="Remove dates"><%= _q.checkIn %> → <%= _q.checkOut %> <i class="fa-solid fa-xmark"></i></a>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (allListings.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <h4>No stays match those filters — yet.</h4>
+            <p class="text-muted mx-auto mb-4" style="max-width: 440px;">
+              Try widening your price range, removing an amenity, or exploring another destination. New stays are added all the time.
+            </p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+              <a href="/listings" class="btn btn-dark"><i class="fa-solid fa-rotate-left"></i> Browse all stays</a>
+              <a href="/ai-planner" class="btn btn-outline-danger"><i class="fa-solid fa-wand-magic-sparkles"></i> Plan with AI</a>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3 g-lg-4">
+            <% for (let listing of allListings) { %>
+              <div class="col" data-reveal>
+                <%- include("../partials/listing-card", { listing: listing, userWishlistIds: userWishlistIds }) %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+
+    </div>
+  </div>
+</section>
 
 <style>
-  .cat-bar-wrapper {
-    background: #fff; border-bottom: 1px solid #ebebeb;
-    display: flex; align-items: center; padding: 0 12px;
-    position: sticky; top: 0; z-index: 100;
+  .search-inline {
+    display: flex; align-items: center; gap: .6rem;
+    background: #fff; border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: .32rem .4rem .32rem 1.05rem; min-width: min(100%, 420px); flex: 1 1 320px; max-width: 520px;
+    transition: border-color .18s ease, box-shadow .18s ease;
   }
-  .cat-bar { display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; flex: 1; }
-  .cat-bar::-webkit-scrollbar { display: none; }
-  .cat-item {
-    display: flex; flex-direction: column; align-items: center;
-    gap: 6px; padding: 16px 16px 12px; cursor: pointer;
-    border-bottom: 2px solid transparent; color: #717171;
-    font-size: 0.72rem; font-weight: 500; white-space: nowrap;
-    transition: color 0.15s; text-decoration: none; flex-shrink: 0;
+  .search-inline:focus-within { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(217, 85, 47, .12); }
+  .search-inline > i { color: var(--muted); font-size: .82rem; }
+  .search-inline input { border: 0; outline: none; background: transparent; flex: 1; font-size: .88rem; font-weight: 600; color: var(--ink); min-width: 0; padding: .35rem 0; }
+  .search-inline input::placeholder { color: #98938a; font-weight: 500; }
+  @media (max-width: 575.98px) {
+    .search-inline { border-radius: 16px; padding-left: .9rem; }
   }
-  .cat-item i { font-size: 1.25rem; }
-  .cat-item:hover { color: #222; border-bottom: 2px solid #b0b0b0; }
-  .cat-item.active { color: #222; border-bottom: 2px solid #222; font-weight: 700; }
-  .cat-scroll-btn {
-    width: 30px; height: 30px; border-radius: 50%;
-    background: #fff; border: 1px solid #ddd;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 0.75rem; color: #222; flex-shrink: 0;
-  }
-  .listing-link { text-decoration: none; color: inherit; }
-  .listing-img-wrap {
-    position: relative; border-radius: 16px;
-    overflow: hidden; aspect-ratio: 1 / 1; background: #f0f0f0;
-  }
-  .listing-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
-  .listing-link:hover .listing-img-wrap img { transform: scale(1.03); }
-  .listing-heart {
-    position: absolute; top: 12px; right: 12px;
-    background: transparent; border: none; cursor: pointer;
-    font-size: 1.4rem; text-shadow: 0 1px 4px rgba(0,0,0,0.4);
-    transition: transform 0.2s; z-index: 2; padding: 0; line-height: 1;
-  }
-  .listing-heart:hover { transform: scale(1.2); }
-  .listing-heart .fa-heart { color: rgba(255,255,255,0.9); transition: color 0.2s; }
-  .listing-heart.liked .fa-heart { color: #ff385c; }
-  .listing-heart.liked .fa-regular { display: none; }
-  .listing-heart:not(.liked) .fa-solid { display: none; }
-  .listing-title {
-    font-size: 0.95rem; font-weight: 700; color: #222;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    flex: 1; min-width: 0;
-  }
-  .listing-location { font-size: 0.82rem; color: #717171; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tax-info { display: none; }
-  .heart-toast {
-    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-    background: #222; color: #fff; padding: 12px 24px; border-radius: 30px;
-    font-size: 0.88rem; font-weight: 500; z-index: 9999; opacity: 0;
-    transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
-  }
-  .heart-toast.show { opacity: 1; }
 </style>
-
-<!-- CATEGORY BAR -->
-<div class="cat-bar-wrapper">
-  <button class="cat-scroll-btn" onclick="scrollCat(-200)">
-    <i class="fa-solid fa-chevron-left"></i>
-  </button>
-  <div class="cat-bar" id="catBar">
-    <a class="cat-item <%= !category ? 'active' : '' %>" href="/listings">
-      <i class="fa-solid fa-house"></i>All
-    </a>
-    <a class="cat-item <%= category==='trending' ? 'active':'' %>" href="/listings?category=trending">
-      <i class="fa-solid fa-fire"></i>Trending
-    </a>
-    <a class="cat-item <%= category==='rooms' ? 'active':'' %>" href="/listings?category=rooms">
-      <i class="fa-solid fa-bed"></i>Rooms
-    </a>
-    <a class="cat-item <%= category==='iconic-cities' ? 'active':'' %>" href="/listings?category=iconic-cities">
-      <i class="fa-solid fa-mountain-city"></i>Iconic Cities
-    </a>
-    <a class="cat-item <%= category==='mountains' ? 'active':'' %>" href="/listings?category=mountains">
-      <i class="fa-solid fa-mountain"></i>Mountains
-    </a>
-    <a class="cat-item <%= category==='castles' ? 'active':'' %>" href="/listings?category=castles">
-      <i class="fa-brands fa-fort-awesome"></i>Castles
-    </a>
-    <a class="cat-item <%= category==='amazing-pools' ? 'active':'' %>" href="/listings?category=amazing-pools">
-      <i class="fa-solid fa-person-swimming"></i>Amazing Pools
-    </a>
-    <a class="cat-item <%= category==='camping' ? 'active':'' %>" href="/listings?category=camping">
-      <i class="fa-solid fa-campground"></i>Camping
-    </a>
-    <a class="cat-item <%= category==='farms' ? 'active':'' %>" href="/listings?category=farms">
-      <i class="fa-solid fa-cow"></i>Farms
-    </a>
-    <a class="cat-item <%= category==='arctic' ? 'active':'' %>" href="/listings?category=arctic">
-      <i class="fa-regular fa-snowflake"></i>Arctic
-    </a>
-    <a class="cat-item <%= category==='domes' ? 'active':'' %>" href="/listings?category=domes">
-      <i class="fa-solid fa-igloo"></i>Domes
-    </a>
-    <a class="cat-item <%= category==='boats' ? 'active':'' %>" href="/listings?category=boats">
-      <i class="fa-solid fa-ship"></i>Boats
-    </a>
-  </div>
-  <button class="cat-scroll-btn" onclick="scrollCat(200)">
-    <i class="fa-solid fa-chevron-right"></i>
-  </button>
-  <div class="border rounded-pill px-3 py-2 ms-3 d-flex align-items-center"
-       style="white-space:nowrap; flex-shrink:0; font-size:0.84rem;">
-    <div class="form-check form-switch mb-0">
-      <input class="form-check-input" type="checkbox" role="switch" id="taxSwitch">
-      <label class="form-check-label ms-1" for="taxSwitch">Display total after taxes</label>
-    </div>
-  </div>
-</div>
-
-<!-- SEARCH RESULT INFO -->
-<% if (search && search.trim() !== '') { %>
-  <div class="container-fluid px-4 px-md-5 mt-3 mb-1">
-    <div class="d-flex align-items-center justify-content-between">
-      <p class="text-muted mb-0" style="font-size:0.9rem;">
-        <% if (allListings.length > 0) { %>
-          <strong class="text-dark"><%= allListings.length %></strong>
-          result<%= allListings.length > 1 ? 's' : '' %> for
-          "<strong class="text-dark"><%= search %></strong>"
-        <% } else { %>
-          No results for "<strong class="text-dark"><%= search %></strong>"
-        <% } %>
-      </p>
-      <a href="/listings" class="btn btn-sm btn-outline-dark rounded-pill px-3">
-        <i class="fa-solid fa-xmark me-1"></i> Clear
-      </a>
-    </div>
-  </div>
-<% } %>
-
-<!-- LISTINGS GRID -->
-<div class="container-fluid px-4 px-md-5 mt-4 pb-5">
-  <% if (allListings.length === 0) { %>
-    <div class="text-center py-5 text-muted">
-      <i class="fa-solid fa-magnifying-glass fa-3x mb-3 d-block" style="color:#ddd;"></i>
-      <h4 class="fw-bold text-dark">No listings found</h4>
-      <p>Try a different category or <a href="/listings" class="text-dark fw-semibold">view all</a></p>
-    </div>
-  <% } else { %>
-    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4">
-      <% for (let listing of allListings) { %>
-        <%
-          let avgRating = null;
-          try {
-            if (listing.reviews && listing.reviews.length > 0) {
-              let valid = listing.reviews.filter(r => r && r.rating != null && !isNaN(Number(r.rating)));
-              if (valid.length > 0) {
-                let total = valid.reduce((s, r) => s + Number(r.rating), 0);
-                let avg = total / valid.length;
-                avgRating = isNaN(avg) ? null : avg.toFixed(1);
-              }
-            }
-          } catch(e) { avgRating = null; }
-        %>
-        <div class="col">
-          <a href="/listings/<%= listing._id %>" class="listing-link">
-            <div class="listing-img-wrap">
-              <img src="<%= listing.image.url %>" alt="<%= listing.title %>" loading="lazy" />
-              <button class="listing-heart" onclick="toggleHeart(event, this)"
-                      data-logged-in="<%= currUser ? 'true' : 'false' %>">
-                <i class="fa-regular fa-heart"></i>
-                <i class="fa-solid fa-heart"></i>
-              </button>
-            </div>
-            <div class="mt-2 px-1">
-              <div class="d-flex align-items-center justify-content-between gap-2">
-                <div class="listing-title"><%= listing.title %></div>
-                <div class="d-flex align-items-center gap-1 flex-shrink-0"
-                     style="font-size:0.82rem; font-weight:600; color:#222;">
-                  <% if (avgRating !== null) { %>
-                    <i class="fa-solid fa-star" style="font-size:0.75rem;"></i>
-                    <%= avgRating %>
-                  <% } else { %>
-                    <span class="text-muted fw-normal" style="font-size:0.78rem;">New</span>
-                  <% } %>
-                </div>
-              </div>
-              <div class="listing-location mt-1"><%= listing.location %>, <%= listing.country %></div>
-              <div class="mt-1" style="font-size:0.9rem; color:#222;">
-                <strong>&#8377;<%= listing.price.toLocaleString("en-IN") %></strong> /night
-                <i class="tax-info text-muted" style="font-size:0.8rem;">&nbsp;+18% GST</i>
-              </div>
-            </div>
-          </a>
-        </div>
-      <% } %>
-    </div>
-  <% } %>
-</div>
-
-<div class="heart-toast" id="heartToast"></div>
-
-<script>
-  function scrollCat(amount) {
-    document.getElementById('catBar').scrollBy({ left: amount, behavior: 'smooth' });
-  }
-  document.getElementById("taxSwitch").addEventListener("click", () => {
-    document.querySelectorAll(".tax-info").forEach(el => {
-      el.style.display = el.style.display === "inline" ? "none" : "inline";
-    });
-  });
-  function toggleHeart(event, btn) {
-    event.preventDefault();
-    event.stopPropagation();
-    if (btn.dataset.loggedIn !== 'true') {
-      window.location.href = '/login';
-      return;
-    }
-    const isLiked = btn.classList.contains('liked');
-    if (isLiked) {
-      btn.classList.remove('liked');
-      btn.querySelectorAll('.fa-heart').forEach(i => i.style.color = 'rgba(255,255,255,0.9)');
-      showToast('🤍 Removed from wishlist');
-    } else {
-      btn.classList.add('liked');
-      btn.querySelector('.fa-solid.fa-heart').style.color = '#ff385c';
-      showToast('❤️ Saved to wishlist');
-      btn.style.transform = 'scale(1.4)';
-      setTimeout(() => btn.style.transform = 'scale(1)', 200);
-    }
-  }
-  function showToast(msg) {
-    const toast = document.getElementById('heartToast');
-    toast.textContent = msg;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 2000);
-  }
-</script>

@@ -1,79 +1,144 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="container my-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-4 col-md-6 col-sm-8">
+<%
+  const _role = (typeof role !== 'undefined' && role) ? role : '';
+  const _isTraveler = _role === 'traveler';
+  const _isHost = _role === 'host';
+%>
 
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4 p-md-5">
+<div class="auth-wrap">
+  <div class="container">
+    <div class="auth-shell">
 
-          <!-- Logo -->
-          <div class="text-center mb-4">
-           <i class="fa-brands fa-artstation"></i>
-            <h3 class="fw-bold mt-2 mb-0">Welcome back</h3>
-            <p class="text-muted" style="font-size:0.9rem;">Log in to your account</p>
-          </div>
+      <!-- VISUAL SIDE -->
+      <div class="auth-visual">
+        <img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1200&q=80" alt="Sunlit beach in Goa">
+        <div class="d-flex align-items-center justify-content-between">
+          <a href="/" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+            <span class="wl-brand-mark" style="background: #fff; color: var(--ink);"><i class="fa-solid fa-location-arrow"></i></span>
+            <span class="wl-brand-name" style="color: #fff;">Wanderlust</span>
+          </a>
+          <% if (_isTraveler) { %>
+            <span class="auth-badge"><i class="fa-solid fa-plane-departure"></i> Traveler portal</span>
+          <% } else if (_isHost) { %>
+            <span class="auth-badge"><i class="fa-solid fa-crown"></i> Host portal</span>
+          <% } else { %>
+            <span class="auth-badge"><i class="fa-solid fa-compass"></i> Welcome back</span>
+          <% } %>
+        </div>
+        <div>
+          <div class="auth-visual-quote">The journey begins the moment you say <em>yes</em> to the view.</div>
+          <p class="auth-visual-sub mb-0">Pick up where you left off — saved stays, upcoming trips, host tools and your AI itineraries are all waiting.</p>
+        </div>
+      </div>
 
-          <form action="/login" method="POST" class="needs-validation" novalidate>
+      <!-- FORM SIDE -->
+      <div class="auth-form-side">
+        <div class="auth-card">
+
+          <span class="eyebrow"><%= _isHost ? 'Host access' : (_isTraveler ? 'Traveler access' : 'Member access') %></span>
+          <h1 class="auth-title">
+            <% if (_isTraveler) { %>
+              Welcome back, <span class="italic-accent">traveler</span>.
+            <% } else if (_isHost) { %>
+              Welcome back, <span class="italic-accent">host</span>.
+            <% } else { %>
+              Welcome <span class="italic-accent">back</span>.
+            <% } %>
+          </h1>
+          <p class="auth-sub">
+            <% if (_isHost) { %>Manage your stays, guest reservations and earnings.
+            <% } else if (_isTraveler) { %>Continue your journey and discover your next great stay.
+            <% } else { %>Log in to see your trips, wishboards and messages. <% } %>
+          </p>
+
+          <form action="/login<%= _role ? '?role=' + _role : '' %>" method="POST" class="needs-validation" novalidate id="loginForm">
+            <% if (_role) { %><input type="hidden" name="loginRole" value="<%= _role %>"><% } %>
 
             <div class="mb-3">
-              <label for="username" class="form-label fw-semibold">Username</label>
-              <input
-                name="username"
-                id="username"
-                type="text"
-                class="form-control rounded-3"
-                placeholder="Enter your username"
-                required />
-              <div class="invalid-feedback">Please enter your username.</div>
+              <label for="email" class="form-label auth-label">Email or username</label>
+              <input name="username" id="email" type="text" class="form-control auth-input" placeholder="you@example.com" autocomplete="username" required>
+              <div class="invalid-feedback">Please enter your email or username.</div>
             </div>
 
-            <div class="mb-4">
-              <label for="password" class="form-label fw-semibold">Password</label>
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label for="password" class="form-label auth-label mb-0">Password</label>
+                <a href="#passwordHelpModal" data-bs-toggle="modal" class="small fw-bold text-decoration-none" style="font-size: .78rem;">Forgot password?</a>
+              </div>
               <div class="input-group">
-                <input
-                  name="password"
-                  id="password"
-                  type="password"
-                  class="form-control rounded-start-3"
-                  placeholder="Enter your password"
-                  required />
-                <button
-                  class="btn btn-outline-secondary rounded-end-3"
-                  type="button"
-                  onclick="togglePwd('password', this)">
+                <input name="password" id="password" type="password" class="form-control auth-input border-end-0" placeholder="••••••••••••" autocomplete="current-password" required>
+                <button class="auth-pwd-toggle" type="button" onclick="togglePasswordVisibility('password', this)" aria-label="Toggle password visibility">
                   <i class="fa-regular fa-eye"></i>
                 </button>
               </div>
               <div class="invalid-feedback">Please enter your password.</div>
             </div>
 
-            <button
-              class="btn w-100 py-2 fw-semibold rounded-3 text-white"
-              type="submit"
-              style="background:#ff385c; border:none;">
-              Log in
+            <button class="btn-primary-wander w-100 py-3 mt-3" type="submit" id="loginBtn">
+              <span>Log in</span> <i class="fa-solid fa-arrow-right"></i>
             </button>
-
           </form>
 
-          <hr class="my-4" />
+          <% if (!_role) { %>
+            <div class="auth-divider">Or choose a portal</div>
+            <div class="row g-2">
+              <div class="col-6">
+                <a href="/login?role=traveler" class="btn btn-role-choice w-100 py-2"><i class="fa-solid fa-plane-departure me-1" style="color: var(--terracotta);"></i> Traveler</a>
+              </div>
+              <div class="col-6">
+                <a href="/login?role=host" class="btn btn-role-choice w-100 py-2"><i class="fa-solid fa-crown me-1" style="color: var(--gold);"></i> Host</a>
+              </div>
+            </div>
+          <% } %>
 
-          <p class="text-center text-muted mb-0" style="font-size:0.9rem;">
-            Don't have an account?
-            <a href="/signup" class="fw-semibold text-dark">Sign up</a>
-          </p>
+          <div class="text-center mt-4">
+            <% if (_isTraveler) { %>
+              <span class="text-muted small">New to Wanderlust?</span>
+              <a href="/signup?role=traveler" class="fw-bold small text-decoration-none ms-1">Create a traveler account</a>
+              <div class="mt-2"><a href="/login" class="text-muted small text-decoration-none"><i class="fa-solid fa-arrow-left me-1" style="font-size:.7rem;"></i>Choose another option</a></div>
+            <% } else if (_isHost) { %>
+              <span class="text-muted small">Not hosting yet?</span>
+              <a href="/signup?role=host" class="fw-bold small text-decoration-none ms-1">Create a host account</a>
+              <div class="mt-2"><a href="/login" class="text-muted small text-decoration-none"><i class="fa-solid fa-arrow-left me-1" style="font-size:.7rem;"></i>Choose another option</a></div>
+            <% } else { %>
+              <span class="text-muted small">Don't have an account?</span>
+              <a href="/signup" class="fw-bold small text-decoration-none ms-1">Create one</a>
+            <% } %>
+          </div>
 
         </div>
       </div>
+    </div>
+  </div>
+</div>
 
+<!-- PASSWORD HELP MODAL (honest: no automated reset flow is configured) -->
+<div class="modal fade" id="passwordHelpModal" tabindex="-1" aria-labelledby="passwordHelpLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content p-2">
+      <div class="modal-header border-0 pb-1">
+        <h5 class="modal-title" id="passwordHelpLabel">Forgot your password?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body pt-1">
+        <div class="d-flex gap-3">
+          <span class="hero-float-icon" style="background: var(--gold-soft); color: var(--gold); flex-shrink: 0;"><i class="fa-solid fa-key"></i></span>
+          <p class="small mb-0" style="color: var(--ink-soft); line-height: 1.7;">
+            Automated password-reset emails aren't configured on this deployment yet. To regain access, ask the site administrator to reset the password for your account, then try logging in again.
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Got it</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  function togglePwd(id, btn) {
-    const input = document.getElementById(id);
+  function togglePasswordVisibility(fieldId, btn) {
+    const input = document.getElementById(fieldId);
     const icon = btn.querySelector('i');
     if (input.type === 'password') {
       input.type = 'text';
@@ -83,16 +148,4 @@
       icon.classList.replace('fa-eye-slash', 'fa-eye');
     }
   }
-
-  (() => {
-    document.querySelectorAll('.needs-validation').forEach(form => {
-      form.addEventListener('submit', e => {
-        if (!form.checkValidity()) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        form.classList.add('was-validated');
-      });
-    });
-  })();
 </script>

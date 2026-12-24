@@ -1,0 +1,152 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 pb-3 border-bottom">
+    <div>
+      <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-semibold">
+        <i class="fa-solid fa-calendar-check me-1"></i> RESERVATIONS
+      </span>
+      <h2 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Host Bookings</h2>
+      <p class="text-muted small mb-0">Track all guest reservations across your stays and hosted experiences.</p>
+    </div>
+    <a href="/host/dashboard" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-semibold">
+      &larr; Back to Dashboard
+    </a>
+  </div>
+
+  <!-- TABS: STAYS VS EXPERIENCES -->
+  <ul class="nav nav-pills mb-4 gap-2" id="hostBookingTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active rounded-pill px-4 fw-semibold" id="stays-tab" data-bs-toggle="pill" data-bs-target="#stays-content" type="button" role="tab">
+        <i class="fa-solid fa-house-chimney me-2"></i> Stay Reservations (<%= stayBookings.length %>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4 fw-semibold" id="exp-tab" data-bs-toggle="pill" data-bs-target="#exp-content" type="button" role="tab">
+        <i class="fa-solid fa-ticket me-2"></i> Experience Bookings (<%= expBookings.length %>)
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="hostBookingTabsContent">
+    
+    <!-- STAY RESERVATIONS -->
+    <div class="tab-pane fade show active" id="stays-content" role="tabpanel">
+      <% if (stayBookings.length === 0) { %>
+        <div class="card border-0 rounded-4 p-5 text-center shadow-sm bg-white">
+          <i class="fa-regular fa-calendar-xmark fs-1 text-secondary mb-3"></i>
+          <h5>No bookings yet.</h5>
+          <p class="text-muted small mb-0">When travelers reserve your properties, their bookings will appear here.</p>
+        </div>
+      <% } else { %>
+        <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase" style="font-size: 0.72rem;">
+                <tr>
+                  <th class="ps-4">Property</th>
+                  <th>Guest</th>
+                  <th>Check-In & Check-Out</th>
+                  <th>Guests</th>
+                  <th>Payout</th>
+                  <th>Status</th>
+                  <th class="pe-4 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="small">
+                <% for (let b of stayBookings) { %>
+                  <tr>
+                    <td class="ps-4">
+                      <div class="d-flex align-items-center gap-2">
+                        <% if (b.listing && b.listing.image && b.listing.image.url) { %>
+                          <img src="<%= b.listing.image.url %>" alt="" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;">
+                        <% } %>
+                        <div>
+                          <div class="fw-bold text-truncate" style="max-width: 180px;"><%= b.listing ? b.listing.title : 'Listing' %></div>
+                          <div class="text-muted" style="font-size: 0.7rem;"><%= b.listing ? b.listing.location : '' %></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="fw-bold"><%= b.user ? b.user.username : 'Guest' %></div>
+                      <div class="text-muted" style="font-size: 0.7rem;"><%= b.user ? b.user.email : '' %></div>
+                    </td>
+                    <td>
+                      <div><%= new Date(b.checkIn).toLocaleDateString() %> &ndash; <%= new Date(b.checkOut).toLocaleDateString() %></div>
+                      <div class="text-muted" style="font-size: 0.7rem;"><%= b.nights %> nights</div>
+                    </td>
+                    <td><%= b.guests %> guest(s)</td>
+                    <td class="fw-bold text-success">₹<%= (b.subtotal || b.totalPrice).toLocaleString("en-IN") %></td>
+                    <td>
+                      <span class="badge rounded-pill px-3 py-1 text-uppercase <%= b.status === 'confirmed' ? 'bg-success-subtle text-success' : (b.status === 'cancelled' ? 'bg-danger-subtle text-danger' : 'bg-secondary-subtle text-secondary') %>" style="font-size: 0.68rem;">
+                        <%= b.status %>
+                      </span>
+                    </td>
+                    <td class="pe-4 text-end">
+                      <a href="/bookings/<%= b._id %>" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                        Voucher
+                      </a>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- EXPERIENCE BOOKINGS -->
+    <div class="tab-pane fade" id="exp-content" role="tabpanel">
+      <% if (expBookings.length === 0) { %>
+        <div class="card border-0 rounded-4 p-5 text-center shadow-sm bg-white">
+          <i class="fa-solid fa-ticket fs-1 text-secondary mb-3"></i>
+          <h5>No bookings yet.</h5>
+          <p class="text-muted small mb-0">Bookings for your local activities and tours will appear here.</p>
+        </div>
+      <% } else { %>
+        <div class="card border-0 rounded-4 shadow-sm bg-white overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase" style="font-size: 0.72rem;">
+                <tr>
+                  <th class="ps-4">Experience</th>
+                  <th>Guest</th>
+                  <th>Date</th>
+                  <th>Spots</th>
+                  <th>Total Payout</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody class="small">
+                <% for (let eb of expBookings) { %>
+                  <tr>
+                    <td class="ps-4">
+                      <div class="fw-bold"><%= eb.experience ? eb.experience.title : 'Experience' %></div>
+                      <div class="text-muted" style="font-size: 0.7rem;"><%= eb.experience ? eb.experience.location : '' %></div>
+                    </td>
+                    <td>
+                      <div class="fw-bold"><%= eb.guest ? eb.guest.username : 'Guest' %></div>
+                      <div class="text-muted" style="font-size: 0.7rem;"><%= eb.guest ? eb.guest.email : '' %></div>
+                    </td>
+                    <td><%= new Date(eb.date).toLocaleDateString() %></td>
+                    <td><%= eb.guestCount %> guest(s)</td>
+                    <td class="fw-bold text-success">₹<%= eb.totalPrice.toLocaleString("en-IN") %></td>
+                    <td>
+                      <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 text-uppercase" style="font-size: 0.68rem;">
+                        <%= eb.status %>
+                      </span>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+
+</div>

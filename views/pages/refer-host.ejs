@@ -6,7 +6,7 @@
 
       <!-- Hero -->
       <div class="text-center mb-5">
-        <i class="fa-solid fa-user-group fa-3x mb-3" style="color:#ff385c;"></i>
+        <i class="fa-solid fa-user-group fa-3x mb-3" style="color:#d9552f;"></i>
         <h2 class="fw-bold">Refer a host</h2>
         <p class="text-muted" style="max-width:480px; margin:0 auto;">
           Know someone who has a great space to share?
@@ -21,7 +21,7 @@
 
           <div class="d-flex gap-3 align-items-start">
             <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
-                 style="width:36px; height:36px; background:#ff385c; font-size:0.9rem;">1</div>
+                 style="width:36px; height:36px; background:#d9552f; font-size:0.9rem;">1</div>
             <div>
               <div class="fw-semibold">Invite a friend</div>
               <div class="text-muted" style="font-size:0.88rem;">
@@ -32,7 +32,7 @@
 
           <div class="d-flex gap-3 align-items-start">
             <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
-                 style="width:36px; height:36px; background:#ff385c; font-size:0.9rem;">2</div>
+                 style="width:36px; height:36px; background:#d9552f; font-size:0.9rem;">2</div>
             <div>
               <div class="fw-semibold">They list their home</div>
               <div class="text-muted" style="font-size:0.88rem;">
@@ -43,7 +43,7 @@
 
           <div class="d-flex gap-3 align-items-start">
             <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
-                 style="width:36px; height:36px; background:#ff385c; font-size:0.9rem;">3</div>
+                 style="width:36px; height:36px; background:#d9552f; font-size:0.9rem;">3</div>
             <div>
               <div class="fw-semibold">You both earn rewards</div>
               <div class="text-muted" style="font-size:0.88rem;">
@@ -59,27 +59,31 @@
       <div class="card border-0 bg-light rounded-4 p-4 text-center">
         <h6 class="fw-bold mb-3">Your referral link</h6>
         <% if(currUser) { %>
+          <% const _refUrl = 'https://wanderlust.app/ref/' + encodeURIComponent(currUser.username); %>
+          <% const _refMsg = "I'm hosting on Wanderlust and thought of you — join me and list your place: " + _refUrl; %>
           <div class="input-group mb-3">
             <input type="text" class="form-control rounded-start-3"
-                   value="https://wanderlust.app/ref/<%= currUser.username %>"
+                   value="<%= _refUrl %>"
                    id="refLink" readonly />
-            <button class="btn btn-dark rounded-end-3" onclick="copyLink()">
+            <button class="btn btn-dark rounded-end-3" type="button" onclick="copyLink()">
               <i class="fa-solid fa-copy me-1"></i>Copy
             </button>
           </div>
-          <div class="d-flex justify-content-center gap-3">
-            <button class="btn rounded-3 fw-semibold px-4"
-                    style="background:#ff385c; color:#fff; border:none;">
+          <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a class="btn rounded-3 fw-semibold px-4" target="_blank" rel="noopener"
+               href="https://wa.me/?text=<%= encodeURIComponent(_refMsg) %>"
+               style="background:#d9552f; color:#fff; border:none;">
               <i class="fa-brands fa-whatsapp me-2"></i>Share on WhatsApp
-            </button>
-            <button class="btn btn-outline-dark rounded-3 fw-semibold px-4">
+            </a>
+            <a class="btn btn-outline-dark rounded-3 fw-semibold px-4"
+               href="mailto:?subject=<%= encodeURIComponent('Host with me on Wanderlust') %>&body=<%= encodeURIComponent(_refMsg) %>">
               <i class="fa-solid fa-envelope me-2"></i>Send via Email
-            </button>
+            </a>
           </div>
         <% } else { %>
           <p class="text-muted mb-3">Please log in to get your referral link.</p>
           <a href="/login" class="btn rounded-3 fw-semibold px-4"
-             style="background:#ff385c; color:#fff; border:none;">
+             style="background:#d9552f; color:#fff; border:none;">
             Log in to refer
           </a>
         <% } %>

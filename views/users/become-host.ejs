@@ -1,0 +1,109 @@
+<% layout("layouts/boilerplate") %>
+
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container">
+
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <span>Become a host</span>
+    </nav>
+
+    <div class="row align-items-start g-4 g-lg-5">
+
+      <!-- LEFT: VALUE PROPOSITION -->
+      <div class="col-lg-6">
+        <span class="eyebrow">Wanderlust hosting</span>
+        <h1>Turn your space or experience into <span class="italic-accent">income</span>.</h1>
+        <p class="mt-3 mb-4" style="max-width: 540px;">
+          Join a vibrant community of hosts welcoming travelers from around the globe. Share your unique home, villa, or authentic local experience on Wanderlust with complete control over your pricing and calendar.
+        </p>
+
+        <div class="d-flex flex-column gap-3 mb-4">
+          <div class="host-benefit">
+            <span class="host-benefit-icon host-benefit-icon--terra"><i class="fa-solid fa-calendar-check"></i></span>
+            <div>
+              <h3>Total schedule control</h3>
+              <p>Block dates anytime with our visual availability calendar.</p>
+            </div>
+          </div>
+          <div class="host-benefit">
+            <span class="host-benefit-icon host-benefit-icon--teal"><i class="fa-solid fa-wallet"></i></span>
+            <div>
+              <h3>Direct earnings &amp; low fees</h3>
+              <p>Keep what you earn with a transparent 12% platform fee — no hidden charges.</p>
+            </div>
+          </div>
+          <div class="host-benefit">
+            <span class="host-benefit-icon host-benefit-icon--gold"><i class="fa-solid fa-shield-halved"></i></span>
+            <div>
+              <h3>Host protection &amp; trust</h3>
+              <p>Verified traveler identity and direct messaging before check-in.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="promo-dark p-4" style="border-radius: 24px;">
+          <span class="eyebrow eyebrow--light">Already hosting elsewhere?</span>
+          <p class="mb-3" style="font-size: .92rem; color: rgba(255, 255, 255, .82);">
+            Bring your listing to Wanderlust and reach travelers looking for considered, sustainable stays.
+          </p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="/trust" class="btn-secondary-wander">Host standards</a>
+            <a href="/refer-host" class="btn-secondary-wander">Refer a host</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: ONBOARDING ACTIVATION CARD -->
+      <div class="col-lg-6">
+        <div class="detail-card" style="margin-top: 0;">
+          <div class="text-center mb-4">
+            <span class="wl-avatar wl-avatar--lg wl-avatar--terracotta mx-auto mb-3" style="font-size: 1.2rem;"><i class="fa-solid fa-house-chimney-window"></i></span>
+            <span class="detail-label" style="justify-content:center;">One step away</span>
+            <h2 class="mb-1" style="font-size: 1.8rem;">Activate host account</h2>
+            <p class="text-muted small mb-0">No upfront fees or complicated contracts. Start in one step.</p>
+          </div>
+
+          <form action="/become-host" method="POST" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Logged in as</label>
+              <input type="text" class="form-control" value="<%= currUser ? currUser.username : '' %> (<%= currUser ? currUser.email : '' %>)" disabled>
+            </div>
+
+            <div class="mb-3">
+              <label for="phone" class="form-label fw-semibold small">Contact phone number</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 rounded-start-3 text-muted"><i class="fa-solid fa-phone"></i></span>
+                <input type="tel" class="form-control border-start-0 rounded-end-3" id="phone" name="phone" placeholder="+91 98765 43210" value="<%= currUser ? (currUser.phone || '') : '' %>" required>
+              </div>
+              <div class="invalid-feedback">Please provide a valid contact number.</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="bio" class="form-label fw-semibold small">Host bio &amp; hosting passion</label>
+              <textarea class="form-control rounded-3" id="bio" name="bio" rows="4" placeholder="Tell future guests about yourself, your hospitality style, and what makes your stays or experiences special..." required><%= currUser ? (currUser.bio || '') : '' %></textarea>
+              <div class="invalid-feedback">Please add a brief bio to introduce yourself to travelers.</div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" value="yes" id="termsCheck" required checked>
+              <label class="form-check-label small text-muted" for="termsCheck">
+                I agree to the <a href="/trust" class="text-decoration-none fw-semibold" style="color: var(--terracotta-deep);">Wanderlust Host Standards</a> and commit to providing safe, authentic experiences.
+              </label>
+              <div class="invalid-feedback">You must agree before activating your host account.</div>
+            </div>
+
+            <button type="submit" class="btn-primary-wander w-100 py-3">
+              <span>Activate my host account</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <div class="booking-note mt-3">
+              <i class="fa-solid fa-lock"></i> Your details stay private until you publish a listing
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

@@ -1,0 +1,310 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="dash-head">
+    <div>
+      <span class="dash-eyebrow"><i class="fa-solid fa-suitcase-rolling"></i> Your journeys</span>
+      <h1>My trips &amp; <span class="italic-accent">reservations</span></h1>
+      <p>Manage your travel bookings, itineraries, and past adventures.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/listings" class="btn btn-outline-dark">Explore Stays</a>
+      <a href="/ai-planner" class="btn-primary-wander"><i class="fa-solid fa-wand-magic-sparkles"></i> Plan with AI</a>
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <ul class="nav nav-pills mb-4 border-bottom pb-3 gap-2" id="tripsTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active rounded-pill px-4 fw-semibold" id="upcoming-tab" data-bs-toggle="pill" data-bs-target="#upcoming" type="button" role="tab">
+        Upcoming Trips (<%= upcomingTrips.length %>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4 fw-semibold" id="past-tab" data-bs-toggle="pill" data-bs-target="#past" type="button" role="tab">
+        Past Journeys (<%= pastTrips.length %>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4 fw-semibold" id="cancelled-tab" data-bs-toggle="pill" data-bs-target="#cancelled" type="button" role="tab">
+        Cancelled (<%= cancelledTrips.length %>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4 fw-semibold" id="experiences-tab" data-bs-toggle="pill" data-bs-target="#experiences" type="button" role="tab">
+        Experiences (<%= typeof expBookings !== 'undefined' ? expBookings.length : 0 %>)
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4 fw-semibold" id="ai-plans-tab" data-bs-toggle="pill" data-bs-target="#ai-plans" type="button" role="tab">
+        <i class="fa-solid fa-wand-magic-sparkles text-danger me-1"></i> AI Smart Trips (<%= typeof savedPlans !== 'undefined' ? savedPlans.length : 0 %>)
+      </button>
+    </li>
+  </ul>
+
+  <!-- TAB CONTENT PANELS -->
+  <div class="tab-content" id="tripsTabContent">
+
+    <!-- ── UPCOMING TRIPS ── -->
+    <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+      <% if (upcomingTrips.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">🧳</div>
+          <h4 class="fw-bold mb-2">No upcoming trips planned yet</h4>
+          <p class="text-muted small mb-4">Time to pack your bags and explore extraordinary homes across the world.</p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="/listings" class="btn btn-dark rounded-pill px-4">Find a Place to Stay</a>
+            <a href="/ai-planner" class="btn btn-outline-danger rounded-pill px-4">Generate Trip with AI</a>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+          <% for(let booking of upcomingTrips) { %>
+            <div class="col">
+              <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-white">
+                <div class="row g-0 h-100">
+                  <div class="col-sm-5 position-relative">
+                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+                    <span class="badge bg-success position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Confirmed</span>
+                  </div>
+                  <div class="col-sm-7 p-3 d-flex flex-direction-column justify-content-between">
+                    <div>
+                      <div class="small text-muted text-uppercase fw-bold"><%= booking.listing ? booking.listing.location : 'Listing unavailable' %></div>
+                      <h5 class="fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h5>
+                      <div class="small text-muted mb-2">
+                        <i class="fa-regular fa-calendar me-1"></i>
+                        <%= new Date(booking.checkIn).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %> – 
+                        <%= new Date(booking.checkOut).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                        (<%= booking.nights %> nights)
+                      </div>
+                      <div class="small text-muted mb-3">
+                        <i class="fa-solid fa-user-group me-1"></i> <%= booking.guests %> Guest<%= booking.guests === 1 ? '' : 's' %> • 
+                        <strong class="text-dark">₹<%= booking.totalPrice.toLocaleString("en-IN") %></strong>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap pt-2 border-top">
+                      <a href="/bookings/<%= booking._id %>/confirmation" class="btn btn-sm btn-dark rounded-pill px-3">View Details</a>
+                      <% if (booking.listing) { %><a href="/listings/<%= booking.listing._id %>" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Listing</a>
+<% } %>
+                      <form action="/bookings/<%= booking._id %>/cancel" method="POST" onsubmit="return confirm('Are you sure you want to cancel this reservation?');" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">Cancel</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- ── PAST JOURNEYS ── -->
+    <div class="tab-pane fade" id="past" role="tabpanel">
+      <% if (pastTrips.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">🌄</div>
+          <h4 class="fw-bold mb-2">No past journeys yet</h4>
+          <p class="text-muted small">Completed trips and your verified reviews will be archived here.</p>
+        </div>
+      <% } else { %>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+          <% for(let booking of pastTrips) { %>
+            <div class="col">
+              <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-white">
+                <div class="row g-0 h-100">
+                  <div class="col-sm-5 position-relative">
+                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+                    <span class="badge bg-secondary position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Completed</span>
+                  </div>
+                  <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="small text-muted text-uppercase fw-bold"><%= booking.listing ? booking.listing.location : 'Listing unavailable' %></div>
+                      <h5 class="fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h5>
+                      <div class="small text-muted mb-2">
+                        <%= new Date(booking.checkIn).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                      </div>
+                      <div class="small text-muted mb-3">
+                        Total: <strong>₹<%= booking.totalPrice.toLocaleString("en-IN") %></strong>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap pt-2 border-top">
+                      <% if (booking.listing) { %>
+                        <a href="/listings/<%= booking.listing._id %>#reviews-section" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                          <i class="fa-solid fa-star text-warning me-1"></i>
+                          <%= booking.reviewed ? 'Review Submitted ✓' : 'Leave Verified Review' %>
+                        </a>
+                      <% } %>
+                      <a href="/bookings/<%= booking._id %>" class="btn btn-sm btn-light border rounded-pill px-3">Receipt</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- ── CANCELLED RESERVATIONS ── -->
+    <div class="tab-pane fade" id="cancelled" role="tabpanel">
+      <% if (cancelledTrips.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">🕊️</div>
+          <h4 class="fw-bold mb-2">No cancelled reservations</h4>
+          <p class="text-muted small">All your bookings are in good standing.</p>
+        </div>
+      <% } else { %>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+          <% for(let booking of cancelledTrips) { %>
+            <div class="col">
+              <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-light opacity-75">
+                <div class="row g-0 h-100">
+                  <div class="col-sm-5 position-relative">
+                    <img src="<%= (booking.listing && booking.listing.image) ? booking.listing.image.url : '' %>" alt="<%= (booking.listing) ? booking.listing.title : 'Stay' %>" class="w-100 h-100 object-fit-cover" style="min-height: 160px; filter: grayscale(40%);">
+                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Cancelled</span>
+                  </div>
+                  <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
+                    <div>
+                      <h6 class="fw-bold mb-1 text-truncate"><%= booking.listing ? booking.listing.title : 'Listing no longer available' %></h6>
+                      <div class="small text-muted mb-1"><%= booking.listing ? booking.listing.location : 'Listing unavailable' %>, <%= booking.listing.country %></div>
+                      <div class="small text-danger mb-2">
+                        Cancelled on <%= new Date(booking.cancelledAt || booking.createdAt).toLocaleDateString() %>
+                      </div>
+                    </div>
+                    <div>
+                      <% if (booking.listing) { %><a href="/listings/<%= booking.listing._id %>" class="btn btn-sm btn-outline-dark rounded-pill px-3">Rebook Dates</a>
+<% } %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- ── BOOKED EXPERIENCES ── -->
+    <div class="tab-pane fade" id="experiences" role="tabpanel">
+      <% if (typeof expBookings === 'undefined' || expBookings.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">🎒</div>
+          <h4 class="fw-bold mb-2">No booked experiences yet</h4>
+          <p class="text-muted small mb-4">Discover scuba diving, food tours, guided treks, and workshops led by passionate locals.</p>
+          <a href="/experiences" class="btn btn-primary-gradient rounded-pill px-4">Browse Experiences</a>
+        </div>
+      <% } else { %>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+          <% for(let eb of expBookings) { %>
+            <div class="col">
+              <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-white">
+                <div class="row g-0 h-100">
+                  <div class="col-sm-5 position-relative">
+                    <img src="<%= eb.experience ? (eb.experience.image ? eb.experience.image.url : '') : '' %>" alt="<%= eb.experience ? eb.experience.title : '' %>" class="w-100 h-100 object-fit-cover" style="min-height: 160px;">
+                    <span class="badge bg-success position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">Confirmed</span>
+                  </div>
+                  <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="small text-muted text-uppercase fw-bold"><%= eb.experience ? eb.experience.location : '' %></div>
+                      <h6 class="fw-bold mb-1 text-truncate"><%= eb.experience ? eb.experience.title : 'Experience' %></h6>
+                      <div class="small text-muted mb-2">
+                        <i class="fa-regular fa-calendar me-1"></i> <%= new Date(eb.date).toLocaleDateString() %>
+                      </div>
+                      <div class="small text-muted mb-3">
+                        <i class="fa-solid fa-ticket me-1"></i> <%= eb.guestCount %> spot(s) • <strong class="text-dark">₹<%= eb.totalPrice.toLocaleString("en-IN") %></strong>
+                      </div>
+                    </div>
+                    <div>
+                      <a href="/experiences/<%= eb.experience ? eb.experience._id : '' %>" class="btn btn-sm btn-dark rounded-pill px-3">View Experience</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- ── AI SMART TRIPS ── -->
+    <div class="tab-pane fade" id="ai-plans" role="tabpanel">
+      <% if (typeof savedPlans === 'undefined' || savedPlans.length === 0) { %>
+        <div class="empty-state text-center py-5">
+          <div class="empty-state-icon" style="font-size: 3rem;">✨</div>
+          <h4 class="fw-bold mb-2">No AI Smart Trips saved yet</h4>
+          <p class="text-muted small mb-4" style="max-width: 480px; margin: 0 auto;">
+            Plan your next journey with our AI architect. Get custom daily itineraries, real stay recommendations, budget tracking, and crew collaboration.
+          </p>
+          <a href="/ai-planner" class="btn btn-primary-wander rounded-pill px-4">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Plan with AI Now
+          </a>
+        </div>
+      <% } else { %>
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+          <% for (let plan of savedPlans) { %>
+            <div class="col">
+              <div class="card border rounded-4 overflow-hidden shadow-sm h-100 bg-white">
+                <div class="row g-0 h-100">
+                  <div class="col-sm-5 position-relative">
+                    <% if (plan.recommendedStay && plan.recommendedStay.imageUrl) { %>
+                      <img src="<%= plan.recommendedStay.imageUrl %>"
+                           alt="<%= plan.destination %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+                    <% } else { %>
+                      <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted" style="min-height: 180px;">
+                        <i class="fa-solid fa-map-location-dot fs-1"></i>
+                      </div>
+                    <% } %>
+                    <span class="badge bg-danger position-absolute top-0 start-0 m-2 rounded-pill px-3 py-1">
+                      <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Smart Trip
+                    </span>
+                    <% if (plan.isCollaborative) { %>
+                      <span class="badge bg-dark position-absolute bottom-0 start-0 m-2 rounded-pill px-2 py-1" style="font-size: 0.65rem;">
+                        <i class="fa-solid fa-users me-1"></i> Collaborative
+                      </span>
+                    <% } %>
+                  </div>
+                  <div class="col-sm-7 p-3 d-flex flex-column justify-content-between">
+                    <div>
+                      <div class="small text-muted text-uppercase fw-bold"><i class="fa-solid fa-location-dot text-danger me-1"></i><%= plan.destination %></div>
+                      <h5 class="fw-bold mb-1 text-truncate"><%= plan.title %></h5>
+                      <div class="small text-muted mb-2">
+                        <i class="fa-regular fa-calendar me-1"></i>
+                        <%= plan.days %> Days • <i class="fa-solid fa-user-group ms-1 me-1"></i> <%= plan.travelers %> Traveler<%= plan.travelers === 1 ? '' : 's' %>
+                        <% if (plan.travelStyle) { %>
+                          • <span class="badge bg-light text-dark border"><%= plan.travelStyle %></span>
+                        <% } %>
+                      </div>
+                      <div class="small text-muted mb-3">
+                        Budget: <strong class="text-dark">₹<%= (plan.budget ? plan.budget.total : 0).toLocaleString("en-IN") %></strong>
+                        <% if (plan.budget && plan.budget.estimated) { %>
+                          • Est: <strong>₹<%= plan.budget.estimated.toLocaleString("en-IN") %></strong>
+                        <% } %>
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap pt-2 border-top">
+                      <a href="/trips/plan/<%= plan._id %>" class="btn btn-sm btn-dark rounded-pill px-3">
+                        <i class="fa-solid fa-map me-1"></i> Open Itinerary
+                      </a>
+                      <% if (plan.creator && currUser && (plan.creator._id ? plan.creator._id.equals(currUser._id) : plan.creator.equals(currUser._id))) { %>
+                        <form action="/trips/plan/<%= plan._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this saved AI trip?');" class="d-inline">
+                          <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">
+                            <i class="fa-solid fa-trash"></i>
+                          </button>
+                        </form>
+                      <% } %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>

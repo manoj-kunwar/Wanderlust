@@ -1,0 +1,257 @@
+<% layout("layouts/boilerplate") %>
+
+<%
+  const _host = experience.host || null;
+  const _img = (experience.image && experience.image.url) ? experience.image.url : 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=1600&q=80';
+  const _cat = (experience.category || 'experience').replace(/-/g, ' ');
+  const _included = Array.isArray(experience.included) ? experience.included : [];
+%>
+
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <a href="/experiences">Experiences</a> <i class="fa-solid fa-chevron-right"></i>
+      <span><%= experience.title %></span>
+    </nav>
+
+    <!-- Title row -->
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+      <div>
+        <span class="eyebrow" style="margin-bottom:.6rem;"><%= _cat %> · <%= experience.country %></span>
+        <h1 class="detail-title"><%= experience.title %></h1>
+        <div class="detail-meta">
+          <span class="rating"><i class="fa-solid fa-star"></i> <%= experience.rating || 'New' %></span>
+          <span class="dot"></span>
+          <span><i class="fa-solid fa-location-dot me-1" style="color: var(--terracotta);"></i><%= experience.location %>, <%= experience.country %></span>
+          <span class="dot"></span>
+          <span><i class="fa-regular fa-clock me-1"></i><%= experience.duration %></span>
+          <span class="dot"></span>
+          <span><i class="fa-solid fa-user-group me-1"></i>Up to <%= experience.capacity %> guests</span>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 flex-shrink-0">
+        <button class="btn btn-outline-dark btn-sm" type="button"
+                onclick="navigator.clipboard.writeText(window.location.href).then(() => showToast('Link copied to clipboard')).catch(() => showToast('Copy this page URL from your browser'));">
+          <i class="fa-solid fa-share-nodes"></i> Share
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero image -->
+    <div class="gallery-hero mb-4 mb-lg-5">
+      <img src="<%= _img %>" alt="<%= experience.title %> in <%= experience.location %>" fetchpriority="high">
+      <div class="gallery-badges">
+        <span class="badge-eco"><i class="fa-solid fa-ticket me-1"></i><%= _cat %></span>
+        <span class="badge-verified"><i class="fa-regular fa-clock me-1"></i><%= experience.duration %></span>
+      </div>
+      <div class="gallery-caption">
+        <div class="loc"><i class="fa-solid fa-location-dot"></i> <%= experience.location %>, <%= experience.country %></div>
+        <div class="specs">
+          <span class="spec-chip"><i class="fa-solid fa-user-group me-1"></i>Up to <%= experience.capacity %> guests</span>
+          <span class="spec-chip"><i class="fa-solid fa-star me-1"></i><%= experience.rating || 'New' %> rating</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main two-column -->
+    <div class="row g-4 g-lg-5">
+
+      <!-- LEFT: DETAILS -->
+      <div class="col-lg-7">
+        <div class="detail-card">
+
+          <div class="detail-section">
+            <span class="detail-label">The experience</span>
+            <h3 class="mb-3">What you'll do</h3>
+            <p class="mb-0" style="line-height: 1.85; white-space: pre-line; color: var(--ink-soft); font-size: .96rem;"><%= experience.description %></p>
+          </div>
+
+          <% if (_included.length) { %>
+          <div class="detail-section">
+            <span class="detail-label">On us</span>
+            <h3 class="mb-3">What's included</h3>
+            <div class="row row-cols-1 row-cols-sm-2 g-2">
+              <% for (let item of _included) { %>
+                <div class="col">
+                  <div class="amenity-tile">
+                    <i class="fa-solid fa-circle-check" style="color: var(--teal);"></i>
+                    <span><%= item %></span>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+          <% } %>
+
+          <div class="detail-section">
+            <span class="detail-label">Your guide</span>
+            <div class="host-row">
+              <div class="d-flex align-items-center gap-3">
+                <span class="wl-avatar wl-avatar--lg wl-avatar--terracotta"><%= _host ? _host.username.charAt(0).toUpperCase() : 'W' %></span>
+                <div>
+                  <span class="detail-label mb-1">Hosted by</span>
+                  <h3 class="mb-0">
+                    <%= _host ? _host.username : 'Wanderlust Expert' %>
+                    <% if (_host && _host.isVerifiedHost) { %>
+                      <span class="badge-verified align-middle ms-1" style="font-size:.68rem;" title="Verified Host">✓ Verified host</span>
+                    <% } %>
+                  </h3>
+                  <div class="text-muted small mt-1">Certified local professional passionate about sharing authentic experiences.</div>
+                </div>
+              </div>
+              <% if (currUser && _host) { %>
+                <form action="/messages/send" method="POST" class="d-inline">
+                  <input type="hidden" name="recipientId" value="<%= _host._id %>">
+                  <input type="hidden" name="text" value="Hi <%= _host.username %>, I have a question about your experience '<%= experience.title %>'.">
+                  <button type="submit" class="btn btn-outline-dark btn-sm">
+                    <i class="fa-regular fa-comment-dots"></i> Message host
+                  </button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <span class="detail-label">Plan ahead</span>
+            <h3 class="mb-3">Good to know</h3>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="policy-tile h-100">
+                  <h6><i class="fa-solid fa-clock me-1"></i> Duration</h6>
+                  <ul class="mb-0"><li><%= experience.duration %></li></ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="policy-tile h-100">
+                  <h6><i class="fa-solid fa-user-group me-1"></i> Group size</h6>
+                  <ul class="mb-0"><li>Small group of up to <%= experience.capacity %> guests</li></ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="policy-tile h-100">
+                  <h6><i class="fa-solid fa-location-dot me-1"></i> Meeting point</h6>
+                  <ul class="mb-0"><li><%= experience.location %>, <%= experience.country %></li></ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="policy-tile h-100">
+                  <h6><i class="fa-solid fa-shield-halved me-1"></i> Book with confidence</h6>
+                  <ul class="mb-0"><li>Led by a certified local host</li><li>Instant confirmation on booking</li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <% if (isHost) { %>
+            <div class="detail-section d-flex gap-2 flex-wrap">
+              <a href="/experiences/<%= experience._id %>/edit" class="btn btn-dark"><i class="fa-solid fa-pen"></i> Edit experience</a>
+              <form action="/experiences/<%= experience._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this experience?');">
+                <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-trash"></i> Delete experience</button>
+              </form>
+            </div>
+          <% } %>
+
+        </div>
+
+        <div class="detail-card mt-4">
+          <span class="detail-label">Keep exploring</span>
+          <h3 class="mb-2">Build a trip around this experience</h3>
+          <p class="text-muted small mb-3" style="max-width: 520px;">Pair this activity with a stay nearby and a day-by-day plan shaped around your dates and budget.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a href="/listings?search=<%= encodeURIComponent(experience.location) %>" class="btn btn-dark"><i class="fa-solid fa-house-chimney"></i> Stays in <%= experience.location %></a>
+            <a href="/experiences" class="btn btn-outline-dark"><i class="fa-solid fa-arrow-left"></i> All experiences</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: BOOKING WIDGET -->
+      <div class="col-lg-5">
+        <div class="booking-widget-card" style="position: sticky; top: 100px;">
+          <div class="price-row">
+            <div class="price-big">₹<%= experience.price.toLocaleString("en-IN") %> <small>/ person</small></div>
+            <span class="rating-chip"><i class="fa-solid fa-star"></i> <%= experience.rating || 'New' %></span>
+          </div>
+
+          <form action="/experiences/<%= experience._id %>/book" method="POST">
+            <div class="booking-fields mb-3">
+              <div class="row g-0">
+                <div class="col-12 bf-cell border-bottom">
+                  <label for="expDate">Select date</label>
+                  <input type="date" name="date" required id="expDate">
+                </div>
+                <div class="col-12 bf-cell">
+                  <label for="expGuests">Number of guests</label>
+                  <select name="guests" id="expGuests">
+                    <% for (let i = 1; i <= (experience.capacity || 10); i++) { %>
+                      <option value="<%= i %>"><%= i %> guest<%= i === 1 ? '' : 's' %></option>
+                    <% } %>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="booking-breakdown mb-3">
+              <div class="row-line">
+                <span>Price per guest</span>
+                <span>₹<%= experience.price.toLocaleString("en-IN") %></span>
+              </div>
+              <div class="row-line">
+                <span>Guests</span>
+                <span id="expGuestCount">1</span>
+              </div>
+              <div class="total-line">
+                <span>Total amount</span>
+                <span id="expTotal">₹<%= experience.price.toLocaleString("en-IN") %></span>
+              </div>
+            </div>
+
+            <% if (!currUser) { %>
+              <a href="/login?redirect=/experiences/<%= experience._id %>" class="btn-primary-wander w-100 py-3">
+                <i class="fa-solid fa-right-to-bracket"></i> Log in to book
+              </a>
+            <% } else { %>
+              <button type="submit" class="btn-primary-wander w-100 py-3">
+                <i class="fa-solid fa-ticket"></i> Reserve spot
+              </button>
+            <% } %>
+
+            <div class="booking-note">
+              <i class="fa-solid fa-lock"></i> Secure booking
+              <span>·</span>
+              <span>Instant confirmation</span>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var todayStr = new Date().toISOString().split('T')[0];
+    var dateInput = document.getElementById('expDate');
+    if (dateInput) {
+      dateInput.min = todayStr;
+      dateInput.value = todayStr;
+    }
+    var expPrice = <%= experience.price %>;
+    var guestSelect = document.getElementById('expGuests');
+    var expTotal = document.getElementById('expTotal');
+    var guestCount = document.getElementById('expGuestCount');
+    function updateTotal() {
+      var g = Number(guestSelect && guestSelect.value) || 1;
+      if (expTotal) expTotal.textContent = '\u20B9' + (g * expPrice).toLocaleString('en-IN');
+      if (guestCount) guestCount.textContent = g;
+    }
+    if (guestSelect) {
+      guestSelect.addEventListener('change', updateTotal);
+      updateTotal();
+    }
+  })();
+</script>

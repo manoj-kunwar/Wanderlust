@@ -9,7 +9,7 @@
       </a>
 
       <h2 class="fw-bold mb-1">
-        <i class="fa-solid fa-lock me-2" style="color:#ff385c;"></i>Privacy Policy
+        <i class="fa-solid fa-lock me-2" style="color:#d9552f;"></i>Privacy Policy
       </h2>
       <p class="text-muted mb-4">
         Last updated: <%= new Date().toLocaleDateString('en-US', { day:'numeric', month:'long', year:'numeric' }) %>
@@ -53,7 +53,7 @@
       ].forEach(([icon, title, content]) => { %>
         <div class="mb-4">
           <h5 class="fw-bold mb-2">
-            <i class="fa-solid <%= icon %> me-2" style="color:#ff385c; font-size:0.95rem;"></i>
+            <i class="fa-solid <%= icon %> me-2" style="color:#d9552f; font-size:0.95rem;"></i>
             <%= title %>
           </h5>
           <p class="text-muted" style="font-size:0.92rem; line-height:1.8;"><%= content %></p>
@@ -66,15 +66,15 @@
         <h6 class="fw-bold mb-2">Questions about our Privacy Policy?</h6>
         <p class="text-muted mb-3" style="font-size:0.88rem;">
           Contact our privacy team at
-          <a href="mailto:privacy@wanderlust.com" style="color:#ff385c;">
+          <a href="mailto:privacy@wanderlust.com" style="color:#d9552f;">
             privacy@wanderlust.com
           </a>
         </p>
         <div class="d-flex justify-content-center gap-3 flex-wrap">
-          <button class="btn rounded-3 fw-semibold px-4"
-                  style="background:#ff385c; color:#fff; border:none;">
+          <a href="mailto:privacy@wanderlust.com?subject=Privacy%20question" class="btn rounded-3 fw-semibold px-4"
+                  style="background:#d9552f; color:#fff; border:none;">
             <i class="fa-solid fa-envelope me-2"></i>Contact Privacy Team
-          </button>
+          </a>
           <a href="/terms" class="btn btn-outline-dark rounded-3 fw-semibold px-4">
             <i class="fa-solid fa-file-lines me-2"></i>View Terms
           </a>

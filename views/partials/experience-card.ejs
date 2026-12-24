@@ -1,0 +1,27 @@
+<%
+  const _expImg = (exp.image && exp.image.url) ? exp.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80';
+  const _expCat = (exp.category || 'experience').replace(/-/g, ' ');
+  const _expRating = (exp.rating && Number(exp.rating) > 0) ? Number(exp.rating).toFixed(1) : 'New';
+%>
+<article class="exp-card">
+  <div class="exp-media">
+    <a href="/experiences/<%= exp._id %>" aria-label="View <%= exp.title %>">
+      <img src="<%= _expImg %>" alt="<%= exp.title %>" loading="lazy">
+    </a>
+    <div class="exp-badge">
+      <span class="stay-chip"><i class="fa-regular fa-clock"></i> <%= exp.duration || 'Half day' %></span>
+    </div>
+  </div>
+  <div class="exp-body">
+    <div class="exp-meta">
+      <span><%= _expCat %></span>
+      <span class="stay-rating"><i class="fa-solid fa-star"></i> <%= _expRating %></span>
+    </div>
+    <a href="/experiences/<%= exp._id %>" class="exp-title"><%= exp.title %></a>
+    <div class="exp-loc"><i class="fa-solid fa-location-dot"></i> <%= exp.location %></div>
+    <div class="exp-foot">
+      <div class="exp-price"><strong>₹<%= Number(exp.price || 0).toLocaleString('en-IN') %></strong> / person</div>
+      <a href="/experiences/<%= exp._id %>" class="exp-cta" aria-label="View experience"><i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </div>
+</article>

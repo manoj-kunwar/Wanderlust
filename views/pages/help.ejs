@@ -1,148 +1,97 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="container my-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
+<%
+  const _helpTopics = [
+    { href: '/help/home', icon: 'fa-house', title: 'Your home', desc: 'Managing your listing, pricing, and availability', topic: 'home listing' },
+    { href: '/help/booking', icon: 'fa-calendar-days', title: 'Booking & reservations', desc: 'Booking requests, cancellations, and check-ins', topic: 'booking reservations cancellation' },
+    { href: '/help/payments', icon: 'fa-indian-rupee-sign', title: 'Payments & pricing', desc: 'Payouts, refunds, and pricing tools', topic: 'payment pricing refund payout' },
+    { href: '/help/safety', icon: 'fa-shield-halved', title: 'Safety & security', desc: 'Safety tips, policies, and reporting', topic: 'safety security report' },
+    { href: '/help/reviews', icon: 'fa-star', title: 'Reviews', desc: 'How reviews work and responding to feedback', topic: 'reviews rating feedback' },
+    { href: '/help/account', icon: 'fa-user', title: 'Account & profile', desc: 'Account settings, verification, and profile', topic: 'account profile settings verification' }
+  ];
+%>
 
-      <!-- Header -->
-      <div class="text-center mb-5">
-        <i class="fa-regular fa-circle-question fa-3x mb-3" style="color:#ff385c;"></i>
-        <h2 class="fw-bold">Help Centre</h2>
-        <p class="text-muted">How can we help you?</p>
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container">
 
-        <!-- Search -->
-        <div class="input-group mt-3" style="max-width:500px; margin:0 auto;">
-          <input type="text" id="helpSearch" class="form-control rounded-start-pill py-3 px-4"
-                 placeholder="Search for help..." style="border-color:#ddd;"
-                 oninput="filterHelp(this.value)" />
-          <button class="btn rounded-end-pill px-4"
-                  style="background:#ff385c; color:#fff; border:none;">
-            <i class="fa-solid fa-magnifying-glass"></i>
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <span>Help Centre</span>
+    </nav>
+
+    <!-- Header + popular topics strip -->
+    <div class="help-hero text-center">
+      <span class="eyebrow" style="justify-content:center;">Support, around the clock</span>
+      <h1>How can we <span class="italic-accent">help</span>?</h1>
+      <p class="mx-auto" style="max-width: 520px;">
+        Search the answers travellers and hosts ask for most — or reach the team directly, any time of day.
+      </p>
+
+      <div class="help-search-wrap">
+        <div class="help-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="helpSearch" placeholder="Search for help — refunds, check-in, payouts…" aria-label="Search help topics" oninput="filterHelp(this.value)" />
+          <button type="button" class="btn-primary-wander" aria-label="Search help topics"
+                  onclick="filterHelp(document.getElementById('helpSearch').value); document.getElementById('helpSearch').focus();">
+            <span>Search</span>
           </button>
         </div>
       </div>
-
-      <!-- Help Topics -->
-      <div class="row g-4 mb-5" id="helpCards">
-
-        <div class="col-md-4 help-card" data-topic="home listing">
-          <a href="/help/home" class="text-decoration-none">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center"
-                 style="cursor:pointer; transition:transform 0.2s;"
-                 onmouseover="this.style.transform='translateY(-4px)'"
-                 onmouseout="this.style.transform='translateY(0)'">
-              <i class="fa-solid fa-house fa-2x mb-3" style="color:#ff385c;"></i>
-              <h6 class="fw-bold text-dark">Your home</h6>
-              <p class="text-muted mb-0" style="font-size:0.85rem;">
-                Managing your listing, pricing, and availability
-              </p>
-            </div>
-          </a>
-        </div>
-
-        <div class="col-md-4 help-card" data-topic="booking reservations cancellation">
-          <a href="/help/booking" class="text-decoration-none">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center"
-                 style="cursor:pointer; transition:transform 0.2s;"
-                 onmouseover="this.style.transform='translateY(-4px)'"
-                 onmouseout="this.style.transform='translateY(0)'">
-              <i class="fa-solid fa-calendar fa-2x mb-3" style="color:#ff385c;"></i>
-              <h6 class="fw-bold text-dark">Booking & reservations</h6>
-              <p class="text-muted mb-0" style="font-size:0.85rem;">
-                Booking requests, cancellations, and check-ins
-              </p>
-            </div>
-          </a>
-        </div>
-
-        <div class="col-md-4 help-card" data-topic="payment pricing refund payout">
-          <a href="/help/payments" class="text-decoration-none">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center"
-                 style="cursor:pointer; transition:transform 0.2s;"
-                 onmouseover="this.style.transform='translateY(-4px)'"
-                 onmouseout="this.style.transform='translateY(0)'">
-              <i class="fa-solid fa-rupee-sign fa-2x mb-3" style="color:#ff385c;"></i>
-              <h6 class="fw-bold text-dark">Payments & pricing</h6>
-              <p class="text-muted mb-0" style="font-size:0.85rem;">
-                Payouts, refunds, and pricing tools
-              </p>
-            </div>
-          </a>
-        </div>
-
-        <div class="col-md-4 help-card" data-topic="safety security report">
-          <a href="/help/safety" class="text-decoration-none">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center"
-                 style="cursor:pointer; transition:transform 0.2s;"
-                 onmouseover="this.style.transform='translateY(-4px)'"
-                 onmouseout="this.style.transform='translateY(0)'">
-              <i class="fa-solid fa-shield-halved fa-2x mb-3" style="color:#ff385c;"></i>
-              <h6 class="fw-bold text-dark">Safety & security</h6>
-              <p class="text-muted mb-0" style="font-size:0.85rem;">
-                Safety tips, policies, and reporting
-              </p>
-            </div>
-          </a>
-        </div>
-
-        <div class="col-md-4 help-card" data-topic="reviews rating feedback">
-          <a href="/help/reviews" class="text-decoration-none">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center"
-                 style="cursor:pointer; transition:transform 0.2s;"
-                 onmouseover="this.style.transform='translateY(-4px)'"
-                 onmouseout="this.style.transform='translateY(0)'">
-              <i class="fa-solid fa-star fa-2x mb-3" style="color:#ff385c;"></i>
-              <h6 class="fw-bold text-dark">Reviews</h6>
-              <p class="text-muted mb-0" style="font-size:0.85rem;">
-                How reviews work and responding to feedback
-              </p>
-            </div>
-          </a>
-        </div>
-
-        <div class="col-md-4 help-card" data-topic="account profile settings verification">
-          <a href="/help/account" class="text-decoration-none">
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center"
-                 style="cursor:pointer; transition:transform 0.2s;"
-                 onmouseover="this.style.transform='translateY(-4px)'"
-                 onmouseout="this.style.transform='translateY(0)'">
-              <i class="fa-solid fa-user fa-2x mb-3" style="color:#ff385c;"></i>
-              <h6 class="fw-bold text-dark">Account & profile</h6>
-              <p class="text-muted mb-0" style="font-size:0.85rem;">
-                Account settings, verification, and profile
-              </p>
-            </div>
-          </a>
-        </div>
-
-      </div>
-
-      <!-- Contact Support -->
-      <div class="card border-0 bg-light rounded-4 p-4 text-center">
-        <h5 class="fw-bold mb-2">Still need help?</h5>
-        <p class="text-muted mb-3" style="font-size:0.9rem;">
-          Our support team is available 24/7
-        </p>
-        <div class="d-flex justify-content-center gap-3 flex-wrap">
-          <button class="btn rounded-3 fw-semibold px-4"
-                  style="background:#ff385c; color:#fff; border:none;">
-            <i class="fa-solid fa-message me-2"></i>Chat with us
-          </button>
-          <button class="btn btn-outline-dark rounded-3 fw-semibold px-4">
-            <i class="fa-solid fa-envelope me-2"></i>Email support
-          </button>
-        </div>
-      </div>
-
     </div>
+
+    <!-- Help topics -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4 mb-5" id="helpCards">
+      <% _helpTopics.forEach(function(t) { %>
+        <div class="col help-card" data-topic="<%= t.topic %>">
+          <a href="<%= t.href %>" class="help-topic-card">
+            <span class="help-topic-icon"><i class="fa-solid <%= t.icon %>"></i></span>
+            <h3><%= t.title %></h3>
+            <p><%= t.desc %></p>
+            <span class="help-topic-link">Read answers <i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+        </div>
+      <% }); %>
+    </div>
+
+    <!-- Contact support -->
+    <div class="help-contact" data-reveal>
+      <div>
+        <span class="eyebrow">Still stuck?</span>
+        <h2>Still need help? <span class="italic-accent">Talk to a human.</span></h2>
+        <p>Our support team is available 24/7 for booking questions, payouts and safety concerns.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="<%= currUser ? '/messages' : '/login?redirect=/messages' %>" class="btn-primary-wander">
+          <i class="fa-solid fa-message"></i> Chat with us
+        </a>
+        <a href="mailto:support@wanderlust.app?subject=Support%20request" class="btn-secondary-wander">
+          <i class="fa-solid fa-envelope"></i> Email support
+        </a>
+      </div>
+    </div>
+
   </div>
-</div>
+</section>
 
 <script>
   function filterHelp(val) {
-    document.querySelectorAll('.help-card').forEach(card => {
-      const topic = card.dataset.topic || '';
-      card.style.display = topic.includes(val.toLowerCase()) ? '' : 'none';
+    var q = (val || '').trim().toLowerCase();
+    var visible = 0;
+    document.querySelectorAll('.help-card').forEach(function (card) {
+      var topic = (card.dataset.topic || '').toLowerCase();
+      var match = !q || topic.indexOf(q) !== -1 || card.innerText.toLowerCase().indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visible++;
     });
+    var empty = document.getElementById('helpNoResults');
+    if (!empty) {
+      empty = document.createElement('div');
+      empty.id = 'helpNoResults';
+      empty.className = 'empty-state';
+      empty.style.gridColumn = '1 / -1';
+      empty.innerHTML = '<div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div><h4>No topics match that search</h4><p class="text-muted mb-0">Try a shorter keyword, or reach the support team below.</p>';
+      document.getElementById('helpCards').appendChild(empty);
+    }
+    empty.style.display = visible === 0 ? '' : 'none';
   }
 </script>

@@ -1,0 +1,285 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+      <!-- ── HERO / WELCOME SECTION (EMPTY STATE PREVIEW) ── -->
+      <div class="text-center mb-4">
+        <span class="badge rounded-pill px-3 py-1 mb-2 fw-bold text-uppercase" style="background: #fbede6; color: #d9552f; font-size: 0.75rem; letter-spacing: 0.5px;">
+          ✨ AI Smart Trip Planner
+        </span>
+        <h1 class="display-6 fw-bold mb-2">Plan your next adventure</h1>
+        <p class="text-muted" style="max-width: 580px; margin: 0 auto; line-height: 1.6;">
+          Tell Wanderlust where you're going, your dates, budget, and interests. Our smart travel architect generates a complete day-by-day itinerary with real stays, authentic experiences, an interactive map, and budget tracking.
+        </p>
+      </div>
+
+      <!-- ── MAIN PLANNER CARD ── -->
+      <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white position-relative" id="planner-card">
+        <form action="/ai-planner/generate" method="POST" id="aiPlannerForm" class="needs-validation" novalidate>
+
+          <!-- 1. DESTINATION -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase text-secondary">
+              Where do you want to go? <span class="text-danger">*</span>
+            </label>
+            <div class="input-group input-group-lg rounded-3 overflow-hidden border">
+              <span class="input-group-text bg-white border-0 text-danger ps-3">
+                <i class="fa-solid fa-location-dot"></i>
+              </span>
+              <input type="text" name="destination" id="destInput" class="form-control border-0 fs-6 ps-2"
+                     placeholder="e.g. Goa, Manali, Jaipur, Amalfi Coast" value="<%= preset %>" required>
+            </div>
+            <div class="invalid-feedback">Please enter your destination.</div>
+
+            <!-- Quick Destination Suggestions -->
+            <div class="d-flex gap-1 flex-wrap mt-2 align-items-center">
+              <span class="small text-muted me-1">Popular:</span>
+              <button type="button" class="btn btn-sm btn-light rounded-pill py-0 px-2 small border" onclick="setDest('Goa')">Goa</button>
+              <button type="button" class="btn btn-sm btn-light rounded-pill py-0 px-2 small border" onclick="setDest('Manali')">Manali</button>
+              <button type="button" class="btn btn-sm btn-light rounded-pill py-0 px-2 small border" onclick="setDest('Jaipur')">Jaipur</button>
+              <button type="button" class="btn btn-sm btn-light rounded-pill py-0 px-2 small border" onclick="setDest('Kerala')">Kerala</button>
+              <button type="button" class="btn btn-sm btn-light rounded-pill py-0 px-2 small border" onclick="setDest('Udaipur')">Udaipur</button>
+            </div>
+          </div>
+
+          <!-- 2. TRAVEL DATES (START DATE -> END DATE) -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase text-secondary">Start Date</label>
+              <div class="input-group rounded-3 border">
+                <span class="input-group-text bg-white border-0 text-muted"><i class="fa-regular fa-calendar"></i></span>
+                <input type="date" name="startDate" id="startDateInput" class="form-control border-0"
+                       min="<%= today %>" value="<%= today %>">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase text-secondary">End Date</label>
+              <div class="input-group rounded-3 border">
+                <span class="input-group-text bg-white border-0 text-muted"><i class="fa-regular fa-calendar-check"></i></span>
+                <input type="date" name="endDate" id="endDateInput" class="form-control border-0"
+                       min="<%= today %>" value="<%= defaultEnd %>">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. TRAVELERS & BUDGET -->
+          <div class="row g-3 mb-4">
+            <!-- Travelers with [-] counter [+] -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase text-secondary">Travelers</label>
+              <div class="d-flex align-items-center justify-content-between p-2 border rounded-3 bg-white">
+                <span class="small text-muted ps-2"><i class="fa-solid fa-users me-1"></i> People</span>
+                <div class="d-flex align-items-center gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
+                          style="width: 32px; height: 32px;" onclick="adjustTravelers(-1)">
+                    <i class="fa-solid fa-minus" style="font-size: 0.75rem;"></i>
+                  </button>
+                  <input type="number" name="travelers" id="travelersInput"
+                         class="form-control form-control-sm text-center fw-bold border-0"
+                         style="width: 50px;" min="1" max="30" value="4" required>
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center"
+                          style="width: 32px; height: 32px;" onclick="adjustTravelers(1)">
+                    <i class="fa-solid fa-plus" style="font-size: 0.75rem;"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Budget (₹) -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-uppercase text-secondary">Budget</label>
+              <div class="input-group rounded-3 border">
+                <span class="input-group-text bg-white border-0 fw-bold text-dark">₹</span>
+                <input type="number" name="budget" id="budgetInput" class="form-control border-0 fw-bold fs-6"
+                       min="2000" step="1000" value="40000" required>
+                <input type="hidden" name="currency" value="INR">
+              </div>
+              <div class="d-flex gap-1 flex-wrap mt-1">
+                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(25000)">₹25k</button>
+                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(40000)">₹40k</button>
+                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(60000)">₹60k</button>
+                <button type="button" class="badge rounded-pill bg-light text-muted border border-0 p-1" onclick="setBudget(100000)">₹1L</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. TRAVEL STYLE -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase text-secondary">Travel Style</label>
+            <select name="travelStyle" class="form-select form-select-lg rounded-3 fs-6">
+              <option value="Relaxed" selected>Relaxed (Leisurely mornings, scenic spots, sunset breaks)</option>
+              <option value="Adventure">Adventure (Action-packed, outdoor treks, water sports)</option>
+              <option value="Culture">Culture & Heritage (Historical sights, artisan crafts, architecture)</option>
+              <option value="Luxury">Luxury & Wellness (Boutique resorts, fine dining, spa sessions)</option>
+              <option value="Budget">Budget Explorer (Backpacking vibes, local street eats, public sights)</option>
+            </select>
+          </div>
+
+          <!-- 5. INTERESTS CHECKBOXES -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase text-secondary">Interests</label>
+            <div class="row row-cols-2 row-cols-md-3 g-2">
+              <div class="col">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" name="interests" value="Beaches" id="in1" checked>
+                  <label class="form-check-label small fw-semibold" for="in1">🏖️ Beaches</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" name="interests" value="Food" id="in2" checked>
+                  <label class="form-check-label small fw-semibold" for="in2">🍲 Food & Dining</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" name="interests" value="Adventure" id="in3" checked>
+                  <label class="form-check-label small fw-semibold" for="in3">🧗 Adventure</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" name="interests" value="Culture" id="in4" checked>
+                  <label class="form-check-label small fw-semibold" for="in4">🏛️ Culture & Sights</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" name="interests" value="Nightlife" id="in5">
+                  <label class="form-check-label small fw-semibold" for="in5">🍹 Nightlife</label>
+                </div>
+              </div>
+              <div class="col">
+                <div class="form-check p-2 border rounded-3 bg-light">
+                  <input class="form-check-input ms-0 me-2" type="checkbox" name="interests" value="Shopping" id="in6">
+                  <label class="form-check-label small fw-semibold" for="in6">🛍️ Shopping</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. FOOD PREFERENCE -->
+          <div class="mb-4">
+            <label class="form-label fw-bold small text-uppercase text-secondary">Food Preference</label>
+            <div class="row row-cols-2 row-cols-md-4 g-2">
+              <div class="col">
+                <input type="radio" class="btn-check" name="foodPreference" id="food1" value="Any" checked>
+                <label class="btn btn-outline-secondary w-100 rounded-3 text-start small p-2" for="food1">
+                  ○ Any Cuisine
+                </label>
+              </div>
+              <div class="col">
+                <input type="radio" class="btn-check" name="foodPreference" id="food2" value="Vegetarian">
+                <label class="btn btn-outline-secondary w-100 rounded-3 text-start small p-2" for="food2">
+                  🥗 Vegetarian
+                </label>
+              </div>
+              <div class="col">
+                <input type="radio" class="btn-check" name="foodPreference" id="food3" value="Vegan">
+                <label class="btn btn-outline-secondary w-100 rounded-3 text-start small p-2" for="food3">
+                  🌱 Vegan
+                </label>
+              </div>
+              <div class="col">
+                <input type="radio" class="btn-check" name="foodPreference" id="food4" value="Non-vegetarian">
+                <label class="btn btn-outline-secondary w-100 rounded-3 text-start small p-2" for="food4">
+                  🍗 Non-Vegetarian
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. SUBMIT BUTTON -->
+          <% if (!currUser) { %>
+            <a href="/login?redirect=/ai-planner" class="btn-primary-wander w-100 py-3 shadow fs-6 d-inline-block text-center text-white text-decoration-none rounded-pill">
+              <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Log in to Generate My Trip
+            </a>
+          <% } else { %>
+            <button type="submit" class="btn-primary-wander w-100 py-3 shadow fs-6 rounded-pill" id="generateBtn">
+              <span id="btnText"><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Generate My Trip</span>
+            </button>
+          <% } %>
+
+        </form>
+
+        <!-- ── POLISHED LOADING STATE OVERLAY (SECTION 22) ── -->
+        <div id="loadingOverlay" class="d-none position-absolute top-0 start-0 w-100 h-100 rounded-4 bg-white bg-opacity-95 d-flex flex-column align-items-center justify-content-center p-4" style="z-index: 20;">
+          <div class="spinner-border text-danger mb-4" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+          <h4 class="fw-bold mb-3 text-dark">Creating your itinerary...</h4>
+          
+          <div class="text-start" style="width: 280px; font-size: 0.95rem;">
+            <div id="step1" class="py-1 text-muted"><span class="me-2">○</span> Understanding your preferences</div>
+            <div id="step2" class="py-1 text-muted"><span class="me-2">○</span> Planning your days</div>
+            <div id="step3" class="py-1 text-muted"><span class="me-2">○</span> Finding places and activities</div>
+            <div id="step4" class="py-1 text-muted"><span class="me-2">○</span> Calculating estimated costs</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function setDest(name) {
+    document.getElementById('destInput').value = name;
+  }
+
+  function setBudget(amount) {
+    document.getElementById('budgetInput').value = amount;
+  }
+
+  function adjustTravelers(delta) {
+    const input = document.getElementById('travelersInput');
+    let val = parseInt(input.value, 10) || 2;
+    val = Math.max(1, Math.min(30, val + delta));
+    input.value = val;
+  }
+
+  // Handle Form Submission and Progressive Loading State
+  const form = document.getElementById('aiPlannerForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      if (!form.checkValidity()) {
+        return;
+      }
+
+      const overlay = document.getElementById('loadingOverlay');
+      const btn = document.getElementById('generateBtn');
+      if (btn) btn.disabled = true;
+
+      if (overlay) {
+        overlay.classList.remove('d-none');
+        overlay.classList.add('d-flex');
+
+        // Progress step indicators
+        const s1 = document.getElementById('step1');
+        const s2 = document.getElementById('step2');
+        const s3 = document.getElementById('step3');
+        const s4 = document.getElementById('step4');
+
+        setTimeout(() => {
+          if (s1) s1.innerHTML = '<span class="text-success me-2 fw-bold">✓</span> Understanding your preferences';
+          if (s2) s2.innerHTML = '<span class="text-primary me-2 fw-bold">●</span> Planning your days';
+        }, 500);
+
+        setTimeout(() => {
+          if (s2) s2.innerHTML = '<span class="text-success me-2 fw-bold">✓</span> Planning your days';
+          if (s3) s3.innerHTML = '<span class="text-primary me-2 fw-bold">●</span> Finding places and activities';
+        }, 1200);
+
+        setTimeout(() => {
+          if (s3) s3.innerHTML = '<span class="text-success me-2 fw-bold">✓</span> Finding places and activities';
+          if (s4) s4.innerHTML = '<span class="text-primary me-2 fw-bold">●</span> Calculating estimated costs';
+        }, 2000);
+
+        setTimeout(() => {
+          if (s4) s4.innerHTML = '<span class="text-success me-2 fw-bold">✓</span> Finalizing your journey';
+        }, 3000);
+      }
+    });
+  }
+</script>

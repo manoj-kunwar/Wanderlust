@@ -1,0 +1,218 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+
+  <!-- WELCOME HEADER & QUICK ACTIONS -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 pb-3 border-bottom">
+    <div>
+      <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 mb-2 fw-semibold">
+        <i class="fa-solid fa-crown me-1"></i> HOST COMMAND CENTER
+      </span>
+      <h2 class="fw-bold mb-1" style="letter-spacing: -0.5px;">Welcome back, <%= currUser ? currUser.username : 'Host' %>!</h2>
+      <p class="text-muted small mb-0">Manage your active listings, track guest reservations, view occupancy, and monitor your revenue.</p>
+    </div>
+    
+    <!-- QUICK ACTIONS -->
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/listings/new" class="btn btn-primary-gradient rounded-pill px-3 py-2 btn-sm fw-semibold shadow-sm d-flex align-items-center gap-1">
+        <i class="fa-solid fa-plus"></i> Add Listing
+      </a>
+      <a href="/host/listings" class="btn btn-outline-dark rounded-pill px-3 py-2 btn-sm fw-semibold">
+        <i class="fa-solid fa-list-check me-1"></i> Manage Listings
+      </a>
+      <a href="/host/calendar" class="btn btn-outline-dark rounded-pill px-3 py-2 btn-sm fw-semibold">
+        <i class="fa-regular fa-calendar-days me-1"></i> Availability
+      </a>
+      <a href="/host/bookings" class="btn btn-outline-dark rounded-pill px-3 py-2 btn-sm fw-semibold">
+        <i class="fa-solid fa-calendar-check me-1"></i> View Bookings
+      </a>
+      <a href="/host/earnings" class="btn btn-outline-success rounded-pill px-3 py-2 btn-sm fw-semibold">
+        <i class="fa-solid fa-wallet me-1"></i> View Earnings
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="row row-cols-2 row-cols-lg-4 g-3 mb-5">
+    <div class="col">
+      <div class="card border-0 rounded-4 p-3 shadow-sm bg-white text-center h-100">
+        <div class="text-muted small fw-bold text-uppercase" style="font-size: 0.72rem;">Total Revenue</div>
+        <div class="fs-3 fw-bold text-success mt-1">₹<%= totalRevenue.toLocaleString("en-IN") %></div>
+        <div class="text-muted small mt-1" style="font-size: 0.75rem;">From confirmed guest stays</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-0 rounded-4 p-3 shadow-sm bg-white text-center h-100">
+        <div class="text-muted small fw-bold text-uppercase" style="font-size: 0.72rem;">Active Listings</div>
+        <div class="fs-3 fw-bold text-dark mt-1"><%= myListings.length %></div>
+        <div class="text-muted small mt-1" style="font-size: 0.75rem;"><%= activeListingsCount %> active on marketplace</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-0 rounded-4 p-3 shadow-sm bg-white text-center h-100">
+        <div class="text-muted small fw-bold text-uppercase" style="font-size: 0.72rem;">Bookings (Upcoming / Done)</div>
+        <div class="fs-3 fw-bold text-primary mt-1"><%= upcomingBookings.length %> <span class="text-muted fs-5">/ <%= completedBookings.length %></span></div>
+        <div class="text-muted small mt-1" style="font-size: 0.75rem;"><%= allBookings.length %> total reservations</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card border-0 rounded-4 p-3 shadow-sm bg-white text-center h-100">
+        <div class="text-muted small fw-bold text-uppercase" style="font-size: 0.72rem;">Occupancy & Rating</div>
+        <div class="fs-3 fw-bold text-warning mt-1">
+          <% if (avgRating) { %>
+            ★ <%= avgRating %>
+          <% } else { %>
+            <span class="fs-6 text-muted">No reviews yet</span>
+          <% } %>
+        </div>
+        <div class="text-muted small mt-1" style="font-size: 0.75rem;">
+          <%= myListings.length > 0 ? (occupancyRate + '% 30-day occupancy') : 'No data' %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT BOOKINGS & REVIEWS SECTION -->
+  <div class="row g-4 mb-5">
+    
+    <!-- LEFT: RECENT BOOKINGS -->
+    <div class="col-lg-7">
+      <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="fw-bold mb-0">
+            <i class="fa-solid fa-clock-rotate-left text-danger me-2"></i>Upcoming & Recent Bookings
+          </h5>
+          <a href="/host/bookings" class="text-decoration-none small fw-semibold text-danger">See all &rarr;</a>
+        </div>
+
+        <% if (upcomingBookings.length === 0 && completedBookings.length === 0) { %>
+          <div class="p-5 text-center text-muted bg-light rounded-4 my-auto">
+            <i class="fa-regular fa-calendar-xmark fs-2 mb-2 text-secondary"></i>
+            <p class="mb-0">No guest bookings yet. Make sure your availability calendar and pricing are competitive!</p>
+          </div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase" style="font-size: 0.7rem;">
+                <tr>
+                  <th>Guest</th>
+                  <th>Listing</th>
+                  <th>Dates</th>
+                  <th>Payout</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody class="small">
+                <% for (let b of upcomingBookings.slice(0, 5)) { %>
+                  <tr>
+                    <td>
+                      <div class="fw-bold"><%= b.user ? b.user.username : 'Guest' %></div>
+                      <div class="text-muted" style="font-size: 0.7rem;"><%= b.guests %> guest(s)</div>
+                    </td>
+                    <td class="text-truncate" style="max-width: 130px;"><%= b.listing ? b.listing.title : 'Stay' %></td>
+                    <td><%= new Date(b.checkIn).toLocaleDateString() %></td>
+                    <td class="fw-bold text-success">₹<%= (b.subtotal || b.totalPrice).toLocaleString("en-IN") %></td>
+                    <td><span class="badge bg-success-subtle text-success rounded-pill px-2">Confirmed</span></td>
+                  </tr>
+                <% } %>
+                <% for (let b of completedBookings.slice(0, 3)) { %>
+                  <tr>
+                    <td>
+                      <div class="fw-bold"><%= b.user ? b.user.username : 'Guest' %></div>
+                      <div class="text-muted" style="font-size: 0.7rem;"><%= b.guests %> guest(s)</div>
+                    </td>
+                    <td class="text-truncate" style="max-width: 130px;"><%= b.listing ? b.listing.title : 'Stay' %></td>
+                    <td><%= new Date(b.checkIn).toLocaleDateString() %></td>
+                    <td class="fw-bold text-secondary">₹<%= (b.subtotal || b.totalPrice).toLocaleString("en-IN") %></td>
+                    <td><span class="badge bg-light text-muted rounded-pill px-2 border">Completed</span></td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- RIGHT: RECENT REVIEWS -->
+    <div class="col-lg-5">
+      <div class="card border-0 rounded-4 p-4 shadow-sm bg-white h-100">
+        <h5 class="fw-bold mb-3">
+          <i class="fa-regular fa-star text-warning me-2"></i>Guest Reviews
+        </h5>
+
+        <% if (!recentReviews || recentReviews.length === 0) { %>
+          <div class="p-5 text-center text-muted bg-light rounded-4 my-auto">
+            <i class="fa-regular fa-message fs-2 mb-2 text-secondary"></i>
+            <p class="mb-0">No guest reviews yet. Reviews from completed stays will appear here.</p>
+          </div>
+        <% } else { %>
+          <div class="d-flex flex-column gap-3">
+            <% for (let rev of recentReviews) { %>
+              <div class="p-3 bg-light rounded-3">
+                <div class="d-flex align-items-center justify-content-between mb-1">
+                  <span class="fw-bold small"><%= rev.author ? rev.author.username : 'Guest' %></span>
+                  <span class="badge bg-warning-subtle text-warning-emphasis fw-bold">★ <%= rev.rating %></span>
+                </div>
+                <p class="text-secondary small mb-1" style="line-height: 1.4;"><%= rev.comment %></p>
+                <div class="text-muted" style="font-size: 0.7rem;">on <%= rev.listing ? rev.listing.title : 'Listing' %></div>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MY PROPERTIES LISTING PERFORMANCE PREVIEW -->
+  <div class="card border-0 rounded-4 p-4 shadow-sm bg-white">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-house-chimney text-danger me-2"></i>My Stays (<%= myListings.length %>)</h5>
+        <p class="text-muted small mb-0">Overview of your properties on Wanderlust</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/listings/new" class="btn btn-sm btn-outline-dark rounded-pill px-3">+ Add Stay</a>
+        <a href="/host/listings" class="btn btn-sm btn-dark rounded-pill px-3">Manage All</a>
+      </div>
+    </div>
+
+    <% if (myListings.length === 0) { %>
+      <div class="p-5 text-center text-muted bg-light rounded-4">
+        <i class="fa-solid fa-house-circle-check fs-2 text-secondary mb-2"></i>
+        <h6>No properties listed yet</h6>
+        <p class="small text-muted mb-3">Add your first home or vacation rental to welcome guests.</p>
+        <a href="/listings/new" class="btn btn-primary-gradient rounded-pill px-4 btn-sm">List Your Property</a>
+      </div>
+    <% } else { %>
+      <div class="row row-cols-1 row-cols-md-3 g-3">
+        <% for (let listing of myListings.slice(0, 6)) { %>
+          <div class="col">
+            <div class="border rounded-4 p-2 h-100 d-flex flex-column bg-white hover-shadow transition">
+              <div class="rounded-3 overflow-hidden position-relative mb-2" style="aspect-ratio: 16/9;">
+                <img src="<%= listing.image.url %>" alt="<%= listing.title %>" class="w-100 h-100 object-fit-cover">
+                <span class="badge bg-dark bg-opacity-75 text-white position-absolute top-0 start-0 m-2 small">
+                  ₹<%= listing.price.toLocaleString("en-IN") %>/night
+                </span>
+                <% if (listing.isVerified) { %>
+                  <span class="badge bg-success position-absolute top-0 end-0 m-2 small">Verified</span>
+                <% } %>
+              </div>
+              <h6 class="fw-bold text-truncate mb-1"><%= listing.title %></h6>
+              <div class="text-muted small mb-3"><%= listing.location %>, <%= listing.country %></div>
+              <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                <a href="/listings/<%= listing._id %>" class="btn btn-sm btn-outline-secondary rounded-pill flex-grow-1">View</a>
+                <a href="/listings/<%= listing._id %>/edit" class="btn btn-sm btn-outline-dark rounded-pill flex-grow-1">Edit</a>
+                <a href="/host/calendar?listingId=<%= listing._id %>" class="btn btn-sm btn-light border rounded-pill" title="Calendar">
+                  <i class="fa-regular fa-calendar-days"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+
+</div>

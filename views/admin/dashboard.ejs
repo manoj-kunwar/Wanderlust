@@ -1,0 +1,280 @@
+<% layout("layouts/boilerplate") %>
+
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container-fluid px-3 px-md-5">
+
+    <!-- HEADER -->
+    <div class="dash-head">
+      <div>
+        <span class="dash-eyebrow"><i class="fa-solid fa-shield-halved"></i> Administrator control panel</span>
+        <h1>Platform <span class="italic-accent">operations</span> &amp; moderation</h1>
+        <p>One calm view of users, stays, bookings and revenue across Wanderlust. Actions here take effect immediately.</p>
+      </div>
+      <a href="/listings" class="btn btn-outline-dark"><i class="fa-solid fa-arrow-up-right-from-square"></i> View marketplace</a>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="stat-grid mb-4">
+      <div class="stat-card">
+        <div class="stat-label"><i class="fa-solid fa-users"></i> Total users</div>
+        <div class="stat-value"><%= totalUsers %></div>
+        <div class="stat-sub">Travelers, hosts &amp; admins</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="fa-solid fa-house-chimney"></i> Listings</div>
+        <div class="stat-value"><%= totalListings %></div>
+        <div class="stat-sub">Across every destination</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="fa-solid fa-calendar-check"></i> Bookings</div>
+        <div class="stat-value"><%= totalBookings %></div>
+        <div class="stat-sub">All-time reservations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="fa-solid fa-indian-rupee-sign"></i> Platform GMV</div>
+        <div class="stat-value">₹<%= Number(gmv || 0).toLocaleString("en-IN") %></div>
+        <div class="stat-sub">Confirmed &amp; completed bookings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="fa-solid fa-star"></i> Reviews</div>
+        <div class="stat-value"><%= totalReviews %></div>
+        <div class="stat-sub">Community feedback</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="fa-solid fa-ticket"></i> Experiences</div>
+        <div class="stat-value"><%= totalExperiences %></div>
+        <div class="stat-sub">Hosted activities</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <ul class="nav wl-tabs" id="adminTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="users-tab" data-bs-toggle="pill" data-bs-target="#usersTabPane" type="button" role="tab" aria-controls="usersTabPane" aria-selected="true">
+          <i class="fa-solid fa-users"></i> Users <span class="badge badge-soft ms-1"><%= users.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="listings-tab" data-bs-toggle="pill" data-bs-target="#listingsTabPane" type="button" role="tab" aria-controls="listingsTabPane" aria-selected="false">
+          <i class="fa-solid fa-house-chimney"></i> Listings <span class="badge badge-soft ms-1"><%= listings.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="reviews-tab" data-bs-toggle="pill" data-bs-target="#reviewsTabPane" type="button" role="tab" aria-controls="reviewsTabPane" aria-selected="false">
+          <i class="fa-solid fa-star"></i> Reviews <span class="badge badge-soft ms-1"><%= reviews.length %></span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="bookings-tab" data-bs-toggle="pill" data-bs-target="#bookingsTabPane" type="button" role="tab" aria-controls="bookingsTabPane" aria-selected="false">
+          <i class="fa-solid fa-calendar-check"></i> Recent bookings <span class="badge badge-soft ms-1"><%= recentBookings.length %></span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- USERS -->
+      <div class="tab-pane fade show active" id="usersTabPane" role="tabpanel" aria-labelledby="users-tab">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h4>User accounts</h4>
+              <div class="text-muted small">Suspend or reinstate travelers and hosts. Administrators cannot be suspended.</div>
+            </div>
+            <span class="badge badge-soft"><%= users.length %> shown</span>
+          </div>
+          <% if (users.length === 0) { %>
+            <div class="panel-body text-center text-muted py-5">No users found.</div>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Action</th></tr>
+                </thead>
+                <tbody>
+                  <% for (let u of users) { %>
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <span class="wl-avatar" style="width:34px;height:34px;font-size:.76rem;background: var(--paper-2); color: var(--ink); border: 1px solid var(--line);"><%= u.username ? u.username.charAt(0).toUpperCase() : 'U' %></span>
+                          <span class="fw-bold text-dark"><%= u.username %></span>
+                        </div>
+                      </td>
+                      <td class="text-muted"><%= u.email %></td>
+                      <td><span class="badge badge-soft text-uppercase"><%= u.role || 'user' %></span></td>
+                      <td>
+                        <% if (u.isSuspended) { %>
+                          <span class="badge" style="background: var(--terracotta-soft); color: var(--terracotta-deep);">Suspended</span>
+                        <% } else { %>
+                          <span class="badge" style="background: var(--teal-soft); color: var(--teal);">Active</span>
+                        <% } %>
+                      </td>
+                      <td class="text-end">
+                        <% if (u.role !== 'admin') { %>
+                          <form action="/admin/users/<%= u._id %>/toggle-suspension" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm <%= u.isSuspended ? 'btn-outline-dark' : 'btn-outline-danger' %>">
+                              <i class="fa-solid <%= u.isSuspended ? 'fa-rotate-left' : 'fa-ban' %>"></i> <%= u.isSuspended ? 'Reinstate' : 'Suspend' %>
+                            </button>
+                          </form>
+                        <% } else { %>
+                          <span class="text-muted small">Protected</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- LISTINGS -->
+      <div class="tab-pane fade" id="listingsTabPane" role="tabpanel" aria-labelledby="listings-tab">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h4>Listing moderation</h4>
+              <div class="text-muted small">Verify trusted homes or remove listings that break platform standards.</div>
+            </div>
+            <span class="badge badge-soft"><%= listings.length %> shown</span>
+          </div>
+          <% if (listings.length === 0) { %>
+            <div class="panel-body text-center text-muted py-5">No listings yet.</div>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr><th>Listing</th><th>Host</th><th>Location</th><th>Price</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                  <% for (let l of listings) { %>
+                    <tr>
+                      <td>
+                        <a href="/listings/<%= l._id %>" class="fw-bold text-dark text-decoration-none d-inline-flex align-items-center gap-2">
+                          <img src="<%= l.image && l.image.url ? l.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=200&q=60' %>" alt="" width="46" height="40" style="object-fit:cover;border-radius:10px;">
+                          <span><%= l.title %></span>
+                        </a>
+                      </td>
+                      <td class="text-muted"><%= l.owner ? l.owner.username : 'N/A' %></td>
+                      <td class="text-muted"><%= l.location %>, <%= l.country %></td>
+                      <td class="fw-bold text-dark">₹<%= Number(l.price || 0).toLocaleString("en-IN") %></td>
+                      <td>
+                        <% if (l.isVerified) { %>
+                          <span class="badge-verified">✓ Verified</span>
+                        <% } else { %>
+                          <span class="badge badge-soft">Unverified</span>
+                        <% } %>
+                      </td>
+                      <td class="text-end">
+                        <div class="d-inline-flex gap-2">
+                          <form action="/admin/listings/<%= l._id %>/toggle-verify" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-dark">
+                              <i class="fa-solid fa-circle-check"></i> <%= l.isVerified ? 'Unverify' : 'Verify' %>
+                            </button>
+                          </form>
+                          <form action="/admin/listings/<%= l._id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Permanently delete this listing?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i> Delete</button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- REVIEWS -->
+      <div class="tab-pane fade" id="reviewsTabPane" role="tabpanel" aria-labelledby="reviews-tab">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h4>Review moderation</h4>
+              <div class="text-muted small">Remove reviews that violate community guidelines.</div>
+            </div>
+            <span class="badge badge-soft"><%= reviews.length %> shown</span>
+          </div>
+          <% if (reviews.length === 0) { %>
+            <div class="panel-body text-center text-muted py-5">No reviews yet.</div>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr><th>Author</th><th>Listing</th><th>Rating</th><th>Comment</th><th class="text-end">Action</th></tr>
+                </thead>
+                <tbody>
+                  <% for (let r of reviews) { %>
+                    <tr>
+                      <td class="fw-bold text-dark"><%= r.author ? r.author.username : 'Anonymous' %></td>
+                      <td class="text-muted"><%= r.listing ? r.listing.title : 'Listing' %></td>
+                      <td><span class="badge" style="background: var(--gold-soft); color: #7a5310;"><i class="fa-solid fa-star me-1"></i><%= r.rating %></span></td>
+                      <td class="text-muted" style="max-width: 340px;"><div class="text-truncate" title="<%= r.comment %>"><%= r.comment %></div></td>
+                      <td class="text-end">
+                        <form action="/admin/reviews/<%= r._id %>/delete" method="POST" onsubmit="return confirm('Delete this review?');" class="d-inline">
+                          <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i> Delete</button>
+                        </form>
+                      </td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- BOOKINGS -->
+      <div class="tab-pane fade" id="bookingsTabPane" role="tabpanel" aria-labelledby="bookings-tab">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h4>Recent bookings</h4>
+              <div class="text-muted small">The latest reservations made on the platform.</div>
+            </div>
+            <span class="badge badge-soft"><%= recentBookings.length %> shown</span>
+          </div>
+          <% if (recentBookings.length === 0) { %>
+            <div class="panel-body text-center text-muted py-5">No bookings yet.</div>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr><th>Guest</th><th>Listing</th><th>Dates</th><th>Amount</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <% for (let b of recentBookings) { %>
+                    <tr>
+                      <td class="fw-bold text-dark"><%= b.user ? b.user.username : 'User' %></td>
+                      <td class="text-muted"><%= b.listing ? b.listing.title : 'Stay' %></td>
+                      <td class="text-muted"><%= new Date(b.checkIn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %> – <%= new Date(b.checkOut).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></td>
+                      <td class="fw-bold text-dark">₹<%= Number(b.totalPrice || 0).toLocaleString("en-IN") %></td>
+                      <td>
+                        <span class="badge text-capitalize" style="background: <%= b.status === 'confirmed' || b.status === 'completed' ? 'var(--teal-soft)' : (b.status === 'cancelled' ? 'var(--terracotta-soft)' : 'var(--gold-soft)') %>; color: <%= b.status === 'confirmed' || b.status === 'completed' ? 'var(--teal)' : (b.status === 'cancelled' ? 'var(--terracotta-deep)' : '#7a5310') %>;"><%= b.status %></span>
+                      </td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  // Activate the right admin tab when redirected back with a hash (e.g. #users-tab)
+  (function () {
+    const map = { '#users-tab': 'users-tab', '#listings-tab': 'listings-tab', '#reviews-tab': 'reviews-tab', '#bookings-tab': 'bookings-tab' };
+    const triggerId = map[window.location.hash];
+    if (triggerId && window.bootstrap) {
+      const btn = document.getElementById(triggerId);
+      if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
+    }
+  })();
+</script>

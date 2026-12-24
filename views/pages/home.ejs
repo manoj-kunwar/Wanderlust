@@ -1,0 +1,365 @@
+<% layout("layouts/boilerplate") %>
+
+<%
+  const _stays = Array.isArray(trendingStays) ? trendingStays : [];
+  const _exps = Array.isArray(experiences) ? experiences : [];
+  const _eco = Array.isArray(sustainableStays) ? sustainableStays : [];
+  const _recs = Array.isArray(recommendations) ? recommendations : [];
+  const _featuredStay = _stays.find(function(s) { return s.isVerified; }) || _stays[0] || null;
+  // Editorial hero imagery is curated for the masthead; stay details come from the featured listing.
+  const _heroMain = 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1400&q=80';
+  const _heroSub = (_exps[0] && _exps[0].image && _exps[0].image.url)
+    || 'https://images.unsplash.com/photo-1521336575822-6da63fb45455?auto=format&fit=crop&w=900&q=80';
+  const _heroTitle = (_featuredStay && _featuredStay.title) || 'Anjuna, Goa';
+  const _heroLoc = (_featuredStay && `${_featuredStay.location}, ${_featuredStay.country}`) || 'Goa, India';
+  const _heroEco = (_featuredStay && _featuredStay.ecoScore) || 80;
+
+  const _destinations = [
+    { name: 'Goa', country: 'India', tagline: 'Sun-drenched beaches & Portuguese villas', image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1000&q=80', cls: 'dest-card--lg' },
+    { name: 'Manali', country: 'India', tagline: 'Himalayan pine valleys & alpine air', image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Jaipur', country: 'India', tagline: 'Forts, palaces & the Pink City', image: 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Florence', country: 'Italy', tagline: 'Renaissance art & Tuscan hills', image: 'https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Malibu', country: 'United States', tagline: 'Pacific cliffs & legendary surf', image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+    { name: 'Swiss Alps', country: 'Switzerland', tagline: 'Azure lakes & snow-capped peaks', image: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=80' }
+  ];
+
+  const _categories = [
+    { slug: 'beach', label: 'Beach', icon: 'fa-umbrella-beach' },
+    { slug: 'mountains', label: 'Mountains', icon: 'fa-mountain' },
+    { slug: 'amazing-pools', label: 'Pools', icon: 'fa-person-swimming' },
+    { slug: 'luxury', label: 'Luxury', icon: 'fa-gem' },
+    { slug: 'castles', label: 'Castles', icon: 'fa-chess-rook' },
+    { slug: 'camping', label: 'Camping', icon: 'fa-campground' },
+    { slug: 'couples', label: 'Couples', icon: 'fa-heart' },
+    { slug: 'family', label: 'Family', icon: 'fa-people-roof' },
+    { slug: 'solo', label: 'Solo', icon: 'fa-person-hiking' },
+    { slug: 'nature', label: 'Nature', icon: 'fa-leaf' },
+    { slug: 'food', label: 'Food & Wine', icon: 'fa-utensils' },
+    { slug: 'domes', label: 'Domes', icon: 'fa-igloo' }
+  ];
+%>
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <span class="eyebrow">Curated stays · Local experiences · AI itineraries</span>
+        <h1 class="hero-title">Stay somewhere worth <em>writing home</em> about.</h1>
+        <p class="hero-lead">
+          Wanderlust brings verified stays, hand-picked local experiences and an AI travel architect into one calm, considered place — so the planning feels as good as the going.
+        </p>
+        <div class="hero-actions">
+          <a href="/listings" class="btn-primary-wander btn-lg"><i class="fa-solid fa-house-chimney"></i> Explore Stays</a>
+          <a href="/ai-planner" class="btn-secondary-wander btn-lg"><i class="fa-solid fa-wand-magic-sparkles"></i> Plan with AI</a>
+        </div>
+        <div class="hero-trust">
+          <div class="hero-trust-item"><i class="fa-solid fa-shield-halved"></i> Verified stays &amp; hosts</div>
+          <div class="hero-trust-item"><i class="fa-solid fa-receipt"></i> Transparent 12% fee</div>
+          <div class="hero-trust-item"><i class="fa-solid fa-bolt"></i> Instant confirmation</div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-collage" aria-hidden="false">
+          <span class="hero-spark hero-spark--1"><i class="fa-solid fa-asterisk"></i></span>
+          <span class="hero-spark hero-spark--2"><i class="fa-solid fa-location-dot"></i></span>
+
+          <div class="hero-photo hero-photo--main">
+            <img src="<%= _heroMain %>" alt="<%= _heroTitle %> — <%= _heroLoc %>" fetchpriority="high">
+            <div class="hero-photo-caption">
+              <span>Featured stay</span>
+              <strong><%= _heroTitle %></strong>
+            </div>
+          </div>
+
+          <div class="hero-photo hero-photo--sub">
+            <img src="<%= _heroSub %>" alt="Travel experience preview" loading="lazy">
+          </div>
+
+          <div class="hero-float hero-float--eco">
+            <span class="hero-float-icon"><i class="fa-solid fa-leaf"></i></span>
+            <div>
+              <strong>Eco score <%= _heroEco %>/100</strong>
+              <span>Lower-footprint stays</span>
+            </div>
+          </div>
+
+          <div class="hero-float hero-float--ai">
+            <span class="hero-float-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+            <div>
+              <strong>AI Trip Planner</strong>
+              <span>Day-by-day in seconds</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH DOCK -->
+    <div class="search-dock-wrap">
+      <form action="/listings" method="GET" class="search-dock" role="search" aria-label="Search stays">
+        <div class="search-field" style="flex: 1.5;">
+          <label for="heroSearch"><i class="fa-solid fa-location-dot"></i> Where to?</label>
+          <input type="text" id="heroSearch" name="search" placeholder="Goa, Manali, Italy…" autocomplete="off">
+        </div>
+        <div class="search-dock-divider"></div>
+        <div class="search-field">
+          <label for="heroCheckIn"><i class="fa-regular fa-calendar"></i> Check-in</label>
+          <input type="date" id="heroCheckIn" name="checkIn">
+        </div>
+        <div class="search-dock-divider"></div>
+        <div class="search-field">
+          <label for="heroCheckOut"><i class="fa-regular fa-calendar-check"></i> Check-out</label>
+          <input type="date" id="heroCheckOut" name="checkOut">
+        </div>
+        <div class="search-dock-divider"></div>
+        <div class="search-field" style="flex: .6;">
+          <label for="heroGuests"><i class="fa-solid fa-user-group"></i> Guests</label>
+          <input type="number" id="heroGuests" name="guests" min="1" max="16" value="2" placeholder="2 guests">
+        </div>
+        <button type="submit" class="search-dock-btn" aria-label="Search stays">
+          <i class="fa-solid fa-magnifying-glass"></i> <span>Search</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ── CATEGORY RAIL ────────────────────────────────────────────────────── -->
+<section class="section section--tight">
+  <div class="container">
+    <div class="cat-rail" aria-label="Browse stays by category">
+      <% _categories.forEach(function(c) { %>
+        <a href="/listings?category=<%= c.slug %>" class="cat-tile">
+          <span class="cat-tile-icon"><i class="fa-solid <%= c.icon %>"></i></span>
+          <span><%= c.label %></span>
+        </a>
+      <% }); %>
+      <a href="/listings" class="cat-tile">
+        <span class="cat-tile-icon" style="background: var(--ink); color: #fff; border-color: var(--ink);"><i class="fa-solid fa-arrow-right"></i></span>
+        <span>All stays</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── POPULAR DESTINATIONS ─────────────────────────────────────────────── -->
+<section class="section section--tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Postcards we love</span>
+        <h2>Popular destinations</h2>
+        <p>Iconic corners of the world, loved by the Wanderlust community.</p>
+      </div>
+      <a href="/destinations" class="section-link">All destinations <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="dest-grid" data-reveal>
+      <% _destinations.forEach(function(d) { %>
+        <a href="/listings?search=<%= encodeURIComponent(d.name) %>" class="dest-card <%= d.cls || '' %>">
+          <img src="<%= d.image %>" alt="<%= d.name %>, <%= d.country %>" loading="lazy">
+          <div>
+            <div class="dest-card-country"><%= d.country %></div>
+            <div class="dest-card-name"><%= d.name %></div>
+            <div class="dest-card-tag"><%= d.tagline %></div>
+          </div>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<!-- ── PERSONALIZED RECOMMENDATIONS ─────────────────────────────────────── -->
+<% if (currUser && _recs.length > 0) { %>
+<section class="section section--tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Picked for you</span>
+        <h2><%= reason %></h2>
+        <p>Stays chosen from your travel personality and booking history.</p>
+      </div>
+      <a href="/travel-personality" class="section-link">Tune your style <i class="fa-solid fa-sliders"></i></a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 g-lg-4">
+      <% _recs.slice(0, 4).forEach(function(listing) { %>
+        <div class="col"><%- include("../partials/listing-card", { listing: listing, userWishlistIds: userWishlistIds }) %></div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ── TRENDING STAYS ───────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Freshly discovered</span>
+        <h2>Stays worth the journey</h2>
+        <p>The newest verified homes, villas and hideaways on Wanderlust.</p>
+      </div>
+      <a href="/listings" class="section-link">View all stays <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-lg-4">
+      <% _stays.slice(0, 6).forEach(function(listing) { %>
+        <div class="col" data-reveal><%- include("../partials/listing-card", { listing: listing, userWishlistIds: userWishlistIds }) %></div>
+      <% }); %>
+
+      <!-- AI planner promo tile keeps the grid balanced when inventory is small -->
+      <div class="col ai-tile-col" data-reveal>
+        <a href="/ai-planner" class="ai-tile h-100">
+          <span class="ai-tile-glow"></span>
+          <span class="eyebrow eyebrow--light" style="margin-bottom:.6rem;">AI Trip Planner</span>
+          <h3>Can't decide where to go?<br><em>Let's design it together.</em></h3>
+          <p>Tell us your dates, budget and mood. We'll sketch a day-by-day itinerary around real stays and experiences.</p>
+          <span class="ai-tile-cta">Build my itinerary <i class="fa-solid fa-arrow-right"></i></span>
+          <span class="ai-tile-spark"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ─────────────────────────────────────────────────────── -->
+<section class="section section--tight">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">The Wanderlust way</span>
+        <h2>From daydream to departure, in three calm steps.</h2>
+      </div>
+    </div>
+    <div class="steps-grid" data-reveal>
+      <div class="step-card">
+        <span class="step-icon"><i class="fa-solid fa-house-chimney-window"></i></span>
+        <div class="step-num">01</div>
+        <h4>Find a stay you'll remember</h4>
+        <p>Filter by destination, dates, budget, amenities and eco-score. Every verified home shows honest reviews from real guests.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+        <div class="step-num">02</div>
+        <h4>Shape the trip with AI</h4>
+        <p>Share your dates, budget and interests. Our planner builds a day-by-day itinerary with real stays, activities and a live budget view.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-icon"><i class="fa-solid fa-suitcase-rolling"></i></span>
+        <div class="step-num">03</div>
+        <h4>Book, collaborate &amp; go</h4>
+        <p>Reserve instantly, invite travel companions to vote on plans, message your host and keep every booking in one tidy dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERIENCES ──────────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Do something local</span>
+        <h2>Curated experiences &amp; adventures</h2>
+        <p>Immersive activities led by certified local hosts — small groups, big memories.</p>
+      </div>
+      <a href="/experiences" class="section-link">Browse all experiences <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-lg-4">
+      <% if (_exps.length > 0) { %>
+        <% _exps.slice(0, 3).forEach(function(exp) { %>
+          <div class="col" data-reveal><%- include("../partials/experience-card", { exp: exp }) %></div>
+        <% }); %>
+      <% } %>
+      <% if (_exps.length < 3) { %>
+        <div class="col" data-reveal>
+          <div class="host-promo h-100">
+            <span class="eyebrow">Share what you love</span>
+            <h3>Turn your local knowledge into an <em>unforgettable</em> experience.</h3>
+            <p>Lead a sunrise kayak, a home-cooked supper club or a hidden-street food walk. We handle the bookings and payouts.</p>
+            <a href="/experiences/new" class="btn-primary-wander"><i class="fa-solid fa-plus"></i> Host an experience</a>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<!-- ── ECO STAYS ────────────────────────────────────────────────────────── -->
+<% if (_eco.length > 0) { %>
+<section class="section section--tight">
+  <div class="container">
+    <div class="eco-panel" data-reveal>
+      <div class="row g-4 g-lg-5 align-items-center">
+        <div class="col-lg-5">
+          <span class="eyebrow" style="color: var(--teal);">Travel lightly</span>
+          <h2>Stays that look after the places you love.</h2>
+          <p class="mt-3 mb-4" style="color: var(--ink-soft); max-width: 460px;">
+            Every eco-certified stay is scored on energy, water, waste and community. Look for the leaf badge to travel with a lighter footprint.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <span class="badge-eco">🌱 Eco score 75+</span>
+            <span class="badge-eco">Local &amp; organic</span>
+            <span class="badge-eco">Low-footprint operations</span>
+          </div>
+          <a href="/listings?ecoFriendly=true" class="btn-secondary-wander"><i class="fa-solid fa-leaf"></i> Explore eco stays</a>
+        </div>
+        <div class="col-lg-7">
+          <div class="d-flex flex-column gap-3">
+            <% _eco.slice(0, 3).forEach(function(listing) { %>
+              <a href="/listings/<%= listing._id %>" class="eco-mini">
+                <img src="<%= listing.image && listing.image.url ? listing.image.url : _heroMain %>" alt="<%= listing.title %>" loading="lazy">
+                <div class="flex-grow-1 min-w-0">
+                  <div class="eco-mini-title"><%= listing.title %></div>
+                  <div class="eco-mini-loc"><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></div>
+                  <div class="d-flex flex-wrap gap-1 mt-2">
+                    <% (listing.ecoFeatures && listing.ecoFeatures.length ? listing.ecoFeatures.slice(0, 2) : ['Low-impact operations']).forEach(function(f) { %>
+                      <span class="badge badge-soft"><%= f %></span>
+                    <% }); %>
+                  </div>
+                </div>
+                <div class="text-end flex-shrink-0">
+                  <div class="eco-score-ring" style="--score: <%= listing.ecoScore || 80 %>;"><span><%= listing.ecoScore || 80 %></span></div>
+                  <div class="eco-mini-price mt-2">₹<%= Number(listing.price || 0).toLocaleString('en-IN') %><small>/night</small></div>
+                </div>
+              </a>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- ── COMPLETE JOURNEY BANNER ──────────────────────────────────────────── -->
+<section class="section section--tight">
+  <div class="container">
+    <div class="promo-dark" data-reveal>
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7">
+          <span class="eyebrow eyebrow--light">One ecosystem, every step</span>
+          <h2 class="display-6 mb-3" style="font-weight: 540;">From dream to itinerary in 60 seconds.</h2>
+          <p class="mb-4" style="max-width: 520px; font-size: 1.02rem;">
+            Real accommodations, collaborative group voting, live budget forecasting and verified guest reviews — everything you need for a trip that actually happens.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/ai-planner" class="btn-primary-wander btn-lg"><i class="fa-solid fa-wand-magic-sparkles"></i> Launch AI Planner</a>
+            <a href="/become-host" class="btn btn-outline-light btn-lg rounded-pill px-4 fw-bold" style="font-size:.95rem; border-color: rgba(255,255,255,.28);"><i class="fa-solid fa-house-chimney"></i> Host with us</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="promo-stats">
+            <div class="promo-stat"><strong><em>✓</em> Verified</strong><span>Every booking protected</span></div>
+            <div class="promo-stat"><strong>🌱 Eco</strong><span>Scored &amp; certified stays</span></div>
+            <div class="promo-stat"><strong>AI ✨</strong><span>Day-by-day planning</span></div>
+            <div class="promo-stat"><strong>Group</strong><span>Voting &amp; shared budgets</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

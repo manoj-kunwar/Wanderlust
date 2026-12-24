@@ -1,202 +1,170 @@
-
-
 <% layout("layouts/boilerplate") %>
 
-<div class="container my-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-7 col-md-9">
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container">
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <a href="/host/listings">My listings</a> <i class="fa-solid fa-chevron-right"></i>
+      <a href="/listings/<%= listing._id %>"><%= listing.title %></a> <i class="fa-solid fa-chevron-right"></i>
+      <span>Edit</span>
+    </nav>
 
-      <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-body p-4 p-md-5">
+    <div class="dash-head">
+      <div>
+        <span class="dash-eyebrow"><i class="fa-solid fa-pen"></i> Host tools</span>
+        <h1>Edit <span class="italic-accent">listing</span></h1>
+        <p>Update property details, amenities, pricing and photos. Changes are visible immediately.</p>
+      </div>
+      <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark"><i class="fa-regular fa-eye"></i> View listing</a>
+    </div>
 
-          <h2 class="fw-bold mb-1">✏️ Edit your Listing</h2>
-          <p class="text-muted mb-4">Update your listing details below.</p>
+    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+      <div class="row g-4">
 
-          <form
-            method="POST"
-            action="/listings/<%= listing._id %>?_method=PUT"
-            novalidate
-            class="needs-validation"
-            enctype="multipart/form-data">
+        <div class="col-lg-8">
+          <div class="detail-card">
 
-            <!-- BASIC INFO -->
-            <h6 class="fw-bold text-uppercase text-muted border-bottom pb-2 mb-3">
-              Basic Info
-            </h6>
+            <div class="detail-section" style="padding-top:.2rem;">
+              <span class="detail-label">01 — The essentials</span>
+              <h3 class="mb-3">Basic information</h3>
 
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
-              <input
-                name="listing[title]"
-                value="<%= listing.title %>"
-                type="text"
-                class="form-control rounded-3"
-                required />
-              <div class="invalid-feedback">Please enter a title.</div>
-            </div>
+              <div class="mb-3">
+                <label class="form-label" for="eTitle">Listing title <span class="text-danger">*</span></label>
+                <input id="eTitle" name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required>
+                <div class="invalid-feedback">Please enter a title.</div>
+              </div>
 
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Description</label>
-              <textarea
-                name="listing[description]"
-                class="form-control rounded-3"
-                rows="4"><%= listing.description %></textarea>
-            </div>
+              <div class="mb-3">
+                <label class="form-label" for="eDesc">Description</label>
+                <textarea id="eDesc" name="listing[description]" class="form-control" rows="5"><%= listing.description %></textarea>
+              </div>
 
-            <!-- PHOTO -->
-            <h6 class="fw-bold text-uppercase text-muted border-bottom pb-2 mb-3 mt-4">
-              Photo
-            </h6>
-
-            <!-- Current image -->
-            <div class="mb-3 position-relative">
-              <p class="form-label fw-semibold mb-2">Current Photo</p>
-              <img
-                src="<%= originalImageUrl %>"
-                alt="current listing"
-                class="img-fluid rounded-3 w-100"
-                style="max-height:220px; object-fit:cover;" />
-              <span
-                class="position-absolute top-0 start-0 m-2 badge bg-dark"
-                style="margin-top:36px !important;">
-                Current
-              </span>
-            </div>
-
-            <!-- Upload new -->
-            <div class="mb-3">
-              <label class="form-label fw-semibold">
-                Replace Image
-                <span class="text-muted fw-normal">(leave blank to keep current)</span>
-              </label>
-              <input
-                name="listing[image]"
-                type="file"
-                class="form-control rounded-3"
-                accept="image/*"
-                onchange="previewNew(this)" />
-            </div>
-
-            <!-- New image preview -->
-            <div id="newPreview" class="mb-3" style="display:none;">
-              <p class="text-muted small mb-1">New photo preview:</p>
-              <img
-                id="newPrevImg"
-                src=""
-                alt="new preview"
-                class="img-fluid rounded-3 w-100"
-                style="max-height:200px; object-fit:cover;" />
-            </div>
-
-            <!-- CATEGORY -->
-            <div class="mb-3">
-              <label class="form-label fw-semibold">
-                Category <span class="text-danger">*</span>
-              </label>
-              <select name="listing[category]" class="form-select rounded-3" required>
-                <option value="" disabled>-- Select a category --</option>
-                <option value="trending"      <%= listing.category === 'trending'      ? 'selected' : '' %>>🔥 Trending</option>
-                <option value="rooms"         <%= listing.category === 'rooms'         ? 'selected' : '' %>>🛏️ Rooms</option>
-                <option value="iconic-cities" <%= listing.category === 'iconic-cities' ? 'selected' : '' %>>🏙️ Iconic Cities</option>
-                <option value="mountains"     <%= listing.category === 'mountains'     ? 'selected' : '' %>>⛰️ Mountains</option>
-                <option value="castles"       <%= listing.category === 'castles'       ? 'selected' : '' %>>🏰 Castles</option>
-                <option value="amazing-pools" <%= listing.category === 'amazing-pools' ? 'selected' : '' %>>🏊 Amazing Pools</option>
-                <option value="camping"       <%= listing.category === 'camping'       ? 'selected' : '' %>>⛺ Camping</option>
-                <option value="farms"         <%= listing.category === 'farms'         ? 'selected' : '' %>>🐄 Farms</option>
-                <option value="arctic"        <%= listing.category === 'arctic'        ? 'selected' : '' %>>❄️ Arctic</option>
-                <option value="domes"         <%= listing.category === 'domes'         ? 'selected' : '' %>>🏠 Domes</option>
-                <option value="boats"         <%= listing.category === 'boats'         ? 'selected' : '' %>>🚢 Boats</option>
-              </select>
-              <div class="invalid-feedback">Please select a category.</div>
-            </div>
-
-            <!-- PRICING & LOCATION -->
-            <h6 class="fw-bold text-uppercase text-muted border-bottom pb-2 mb-3 mt-4">
-              Pricing & Location
-            </h6>
-
-            <div class="row g-3 mb-3">
-              <div class="col-md-4">
-                <label class="form-label fw-semibold">
-                  Price/night <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text">₹</span>
-                  <input
-                    name="listing[price]"
-                    value="<%= listing.price %>"
-                    type="number"
-                    min="0"
-                    class="form-control rounded-end-3"
-                    required />
-                  <div class="invalid-feedback">Enter a valid price.</div>
+              <div class="row g-3">
+                <div class="col-md-7">
+                  <label class="form-label" for="eCategory">Category <span class="text-danger">*</span></label>
+                  <select id="eCategory" name="listing[category]" class="form-select" required>
+                    <% const _cats = [['trending','🔥 Trending'],['beach','🏖️ Beach'],['mountains','⛰️ Mountains'],['adventure','🧗 Adventure'],['luxury','💎 Luxury'],['budget','💰 Budget'],['family','👨‍👩‍👧‍👦 Family'],['couples','💑 Couples'],['solo','🎒 Solo Traveler'],['nature','🍃 Nature'],['food','🍲 Food & Wine'],['rooms','🛏️ Rooms'],['iconic-cities','🏙️ Iconic Cities'],['castles','🏰 Castles'],['amazing-pools','🏊 Amazing Pools'],['camping','⛺ Camping'],['farms','🚜 Farms'],['arctic','❄️ Arctic'],['domes','🛖 Domes'],['boats','⛵ Boats']]; %>
+                    <% _cats.forEach(function(c) { %>
+                      <option value="<%= c[0] %>" <%= listing.category === c[0] ? 'selected' : '' %>><%= c[1] %></option>
+                    <% }); %>
+                  </select>
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label" for="ePrice">Price per night (₹) <span class="text-danger">*</span></label>
+                  <input id="ePrice" name="listing[price]" value="<%= listing.price %>" type="number" min="0" class="form-control" required>
                 </div>
               </div>
-              <div class="col-md-8">
-                <label class="form-label fw-semibold">
-                  Country <span class="text-danger">*</span>
-                </label>
-                <input
-                  name="listing[country]"
-                  value="<%= listing.country %>"
-                  type="text"
-                  class="form-control rounded-3"
-                  required />
-                <div class="invalid-feedback">Enter a country.</div>
+            </div>
+
+            <div class="detail-section">
+              <span class="detail-label">02 — Where it is</span>
+              <h3 class="mb-3">Location</h3>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="eLoc">Location / city <span class="text-danger">*</span></label>
+                  <input id="eLoc" name="listing[location]" value="<%= listing.location %>" type="text" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="eCountry">Country <span class="text-danger">*</span></label>
+                  <input id="eCountry" name="listing[country]" value="<%= listing.country %>" type="text" class="form-control" required>
+                </div>
+              </div>
+              <div class="form-text mt-2"><i class="fa-solid fa-location-crosshairs me-1"></i> The map pin refreshes when you save a new address.</div>
+            </div>
+
+            <div class="detail-section">
+              <span class="detail-label">03 — Space &amp; capacity</span>
+              <h3 class="mb-3">How many can it host?</h3>
+              <div class="row g-3">
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="eGuests">Max guests</label>
+                  <input id="eGuests" name="listing[guests]" type="number" min="1" value="<%= listing.guests || 2 %>" class="form-control">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="eBedrooms">Bedrooms</label>
+                  <input id="eBedrooms" name="listing[bedrooms]" type="number" min="0" value="<%= listing.bedrooms || 1 %>" class="form-control">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="eBeds">Beds</label>
+                  <input id="eBeds" name="listing[beds]" type="number" min="1" value="<%= listing.beds || 1 %>" class="form-control">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="eBaths">Bathrooms</label>
+                  <input id="eBaths" name="listing[bathrooms]" type="number" min="0" value="<%= listing.bathrooms || 1 %>" class="form-control">
+                </div>
               </div>
             </div>
 
-            <div class="mb-4">
-              <label class="form-label fw-semibold">
-                Location / Address <span class="text-danger">*</span>
-              </label>
-              <input
-                name="listing[location]"
-                value="<%= listing.location %>"
-                type="text"
-                class="form-control rounded-3"
-                required />
-              <div class="invalid-feedback">Enter a location.</div>
+            <div class="detail-section">
+              <span class="detail-label">04 — Comforts</span>
+              <h3 class="mb-3">Amenities offered</h3>
+              <div class="row row-cols-2 row-cols-md-4 g-2">
+                <% const _curAms = listing.amenities || []; %>
+                <% const _items = [['Wifi','Wifi'],['Kitchen','Kitchen'],['Free parking','Free parking'],['Air conditioning','Air conditioning'],['Pool','Pool'],['Dedicated workspace','Workspace'],['TV','TV'],['Pet friendly','Pet friendly']]; %>
+                <% _items.forEach(function(it, i) { %>
+                  <div class="col">
+                    <label class="filter-check border" for="eAm<%= i+1 %>" style="height:100%;">
+                      <input class="form-check-input mt-0" type="checkbox" name="listing[amenities]" value="<%= it[0] %>" id="eAm<%= i+1 %>" <%= _curAms.includes(it[0]) ? 'checked' : '' %>>
+                      <span><%= it[1] %></span>
+                    </label>
+                  </div>
+                <% }); %>
+              </div>
+              <% if (listing.amenities && listing.amenities.length) { %>
+                <div class="form-text mt-2">Currently saved: <%= listing.amenities.join(', ') %></div>
+              <% } %>
             </div>
 
-            <button type="submit" class="btn btn-danger w-100 py-3 fw-bold rounded-3">
-              <i class="fa-solid fa-floppy-disk me-2"></i>Save Changes
-            </button>
+            <div class="detail-section">
+              <span class="detail-label">05 — First impressions</span>
+              <h3 class="mb-3">Cover photo</h3>
+              <div class="row g-3 align-items-center">
+                <div class="col-sm-5">
+                  <img src="<%= originalImageUrl %>" alt="Current photo of <%= listing.title %>" class="w-100 rounded-4 border" style="height: 170px; object-fit: cover;">
+                </div>
+                <div class="col-sm-7">
+                  <label class="form-label" for="eImage">Replace photo <span class="text-muted fw-normal">(optional)</span></label>
+                  <input id="eImage" name="listing[image]" type="file" class="form-control" accept="image/*">
+                  <div class="form-text mt-2">Leave blank to keep the current photo. JPG, PNG or WEBP up to 5 MB.</div>
+                </div>
+              </div>
+            </div>
 
-            <a href="/listings/<%= listing._id %>"
-               class="btn btn-outline-secondary w-100 mt-2 rounded-3">
-              Cancel
-            </a>
+            <div class="detail-section" style="padding-bottom:.2rem;">
+              <span class="detail-label">06 — Travel lightly</span>
+              <h3 class="mb-3">Sustainability &amp; policies</h3>
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <label class="form-label" for="eEco">Eco score (0–100)</label>
+                  <input id="eEco" name="listing[ecoScore]" type="number" min="0" max="100" value="<%= listing.ecoScore || 80 %>" class="form-control">
+                </div>
+                <div class="col-md-7">
+                  <label class="form-label" for="ePolicy">Cancellation policy</label>
+                  <select id="ePolicy" name="listing[cancellationPolicy]" class="form-select">
+                    <% const _policies = ['Flexible — Free cancellation up to 48 hours before check-in','Moderate — Free cancellation up to 5 days before check-in','Strict — 50% refund up to 7 days before check-in']; %>
+                    <% _policies.forEach(function(p) { %>
+                      <option value="<%= p %>" <%= listing.cancellationPolicy === p ? 'selected' : '' %>><%= p.split(' — ')[0] %></option>
+                    <% }); %>
+                  </select>
+                </div>
+              </div>
+            </div>
 
-          </form>
+          </div>
         </div>
+
+        <div class="col-lg-4">
+          <div class="booking-widget-card" style="position: sticky; top: 100px;">
+            <span class="eyebrow" style="margin-bottom:.5rem;">Save your changes</span>
+            <h3 class="mb-2" style="font-size: 1.5rem;">Ready when you are</h3>
+            <p class="text-muted small mb-3">Updates go live as soon as you save, and existing confirmed bookings stay untouched.</p>
+            <button type="submit" class="btn-primary-wander w-100 py-3"><i class="fa-solid fa-check"></i> Save changes</button>
+            <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark w-100 mt-2">Cancel</a>
+            <div class="booking-note"><i class="fa-solid fa-lock"></i> Only you can edit this listing</div>
+          </div>
+        </div>
+
       </div>
-
-    </div>
+    </form>
   </div>
-</div>
-
-<script>
-  function previewNew(input) {
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        document.getElementById('newPrevImg').src = e.target.result;
-        document.getElementById('newPreview').style.display = 'block';
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-  }
-
-  (() => {
-    document.querySelectorAll('.needs-validation').forEach(form => {
-      form.addEventListener('submit', e => {
-        if (!form.checkValidity()) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        form.classList.add('was-validated');
-      });
-    });
-  })();
-</script>
+</section>

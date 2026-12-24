@@ -1,0 +1,132 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row g-4 justify-content-center">
+
+    <!-- LEFT: PROFILE CARD -->
+    <div class="col-lg-4 col-md-5">
+      <div class="card border rounded-4 p-4 shadow-sm text-center bg-white">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold mx-auto mb-3 shadow"
+             style="width: 80px; height: 80px; background: var(--primary-gradient); font-size: 2rem;">
+          <%= user.username.charAt(0).toUpperCase() %>
+        </div>
+
+        <h4 class="fw-bold mb-1"><%= user.username %></h4>
+        <p class="text-muted small mb-3"><%= user.email %></p>
+
+        <div class="d-flex justify-content-center gap-2 mb-3">
+          <span class="badge text-bg-light border text-uppercase px-3 py-1"><%= user.role || 'Traveler' %></span>
+          <% if (user.isVerifiedHost) { %>
+            <span class="badge-verified px-3 py-1">✓ Verified Host</span>
+          <% } %>
+        </div>
+
+        <% if (user.bio) { %>
+          <p class="text-muted small px-2 mb-4" style="line-height: 1.6;"><%= user.bio %></p>
+        <% } %>
+
+        <!-- Travel Personality Badges -->
+        <div class="p-3 bg-light rounded-4 mb-4 text-start">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h6 class="fw-bold small text-uppercase mb-0">Travel Personality</h6>
+            <a href="/travel-personality" class="small text-decoration-none fw-semibold">Edit</a>
+          </div>
+          <% if (user.travelPersonality && user.travelPersonality.length > 0) { %>
+            <div class="d-flex flex-wrap gap-1">
+              <% for (let trait of user.travelPersonality) { %>
+                <span class="badge bg-white text-dark border small"><%= trait %></span>
+              <% } %>
+            </div>
+          <% } else { %>
+            <p class="text-muted small mb-0">Take our 30-second personality quiz to get tailored stay recommendations!</p>
+            <a href="/travel-personality" class="btn btn-sm btn-outline-dark rounded-pill mt-2">Take Quiz</a>
+          <% } %>
+        </div>
+
+        <!-- Activity Stats -->
+        <div class="row g-2 text-center small border-top pt-3 mb-3">
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-dark"><%= bookingsCount %></div>
+            <div class="text-muted">Trips</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-dark"><%= wishlistsCount %></div>
+            <div class="text-muted">Boards</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-dark"><%= reviewsCount %></div>
+            <div class="text-muted">Reviews</div>
+          </div>
+        </div>
+
+        <!-- ROLE ACTIONS -->
+        <% if (user.role === 'user') { %>
+          <div class="p-3 bg-danger-subtle rounded-4 text-start">
+            <div class="fw-bold text-danger small mb-1"><i class="fa-solid fa-house-flag me-1"></i> Earn with Wanderlust</div>
+            <p class="text-secondary small mb-2">Turn your extra space or unique experiences into income.</p>
+            <a href="/become-host" class="btn btn-sm btn-danger rounded-pill w-100 fw-semibold">Become a Host</a>
+          </div>
+        <% } else if (user.role === 'host') { %>
+          <div class="p-3 bg-light rounded-4 text-start">
+            <div class="fw-bold text-dark small mb-2"><i class="fa-solid fa-crown text-danger me-1"></i> Host Quick Access</div>
+            <div class="d-flex flex-column gap-2">
+              <a href="/host/dashboard" class="btn btn-sm btn-dark rounded-pill w-100 text-start ps-3"><i class="fa-solid fa-chart-line me-2"></i> Host Dashboard</a>
+              <a href="/host/listings" class="btn btn-sm btn-outline-dark rounded-pill w-100 text-start ps-3"><i class="fa-solid fa-list-check me-2"></i> My Listings</a>
+            </div>
+          </div>
+        <% } %>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: EDIT PROFILE & RECOMMENDATIONS -->
+    <div class="col-lg-7 col-md-7">
+      
+      <!-- Edit Profile Card -->
+      <div class="card border rounded-4 p-4 shadow-sm bg-white mb-4">
+        <h5 class="fw-bold mb-3">Edit Profile Details</h5>
+        <form action="/profile" method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Bio</label>
+            <textarea name="bio" rows="3" class="form-control rounded-3" placeholder="Tell hosts and fellow travelers about yourself, travel style, and interests..."><%= user.bio || '' %></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Contact Phone (Optional)</label>
+            <input type="text" name="phone" value="<%= user.phone || '' %>" class="form-control rounded-3" placeholder="+91 9876543210">
+          </div>
+          <button type="submit" class="btn btn-dark rounded-pill px-4 btn-sm">Save Profile</button>
+        </form>
+      </div>
+
+      <!-- Personalized Recommendations Section -->
+      <% if (recommendations && recommendations.length > 0) { %>
+        <div class="card border rounded-4 p-4 shadow-sm bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <span class="badge bg-danger rounded-pill px-2 py-1 small">FOR YOU</span>
+              <h5 class="fw-bold mt-1 mb-0"><%= reason %></h5>
+            </div>
+            <a href="/listings" class="small text-decoration-none fw-semibold">View all</a>
+          </div>
+
+          <div class="row row-cols-1 row-cols-sm-2 g-3">
+            <% for (let r of recommendations.slice(0, 4)) { %>
+              <div class="col">
+                <a href="/listings/<%= r._id %>" class="text-decoration-none text-dark">
+                  <div class="border rounded-3 overflow-hidden p-2 bg-light">
+                    <img src="<%= r.image.url %>" alt="<%= r.title %>" class="w-100 rounded-3 mb-2" style="aspect-ratio: 16/9; object-fit: cover;">
+                    <h6 class="fw-bold text-truncate mb-0"><%= r.title %></h6>
+                    <div class="text-muted small"><%= r.location %></div>
+                    <div class="fw-bold mt-1 small">₹<%= r.price.toLocaleString("en-IN") %>/night</div>
+                  </div>
+                </a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+    </div>
+
+  </div>
+</div>

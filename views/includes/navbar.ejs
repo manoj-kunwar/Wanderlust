@@ -1,243 +1,181 @@
+<%
+  const _path = (typeof currPath !== 'undefined' && currPath) ? currPath : '/';
+  const _isListings = _path === '/listings' || _path.startsWith('/listings/');
+  const _isExperiences = _path === '/experiences' || _path.startsWith('/experiences/');
+  const _isPlanner = _path === '/ai-planner' || _path.startsWith('/trips');
+  const _isDestinations = _path === '/destinations';
+  const _isAdmin = _path.startsWith('/admin');
+  const _isHost = _path.startsWith('/host');
+  const _role = (typeof currUser !== 'undefined' && currUser && currUser.role) ? currUser.role : 'guest';
+%>
+<header class="wl-header">
+  <nav class="navbar navbar-expand-lg wl-nav" aria-label="Primary navigation">
+    <div class="container-fluid px-3 px-md-5">
 
-<style>
-  .btn:focus,
-  .btn:active,
-  .btn:focus-visible,
-  .dropdown-toggle:focus,
-  .dropdown-toggle:active,
-  .navbar-toggler:focus {
-    box-shadow: none !important;
-    outline: none !important;
-  }
-  #abMenuBtn:focus,
-  #abMenuBtn:active,
-  #abMenuBtn[aria-expanded="true"] {
-    background-color: #f7f7f7 !important;
-    border-color: #ddd !important;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.15) !important;
-    outline: none !important;
-  }
-  .btn-light:focus,
-  .btn-light:active {
-    background-color: #f7f7f7 !important;
-    box-shadow: none !important;
-    outline: none !important;
-  }
-  .navbar input:focus {
-    outline: none !important;
-    box-shadow: none !important;
-  }
-  .dropdown-item:hover {
-    background-color: #f7f7f7 !important;
-    color: #222 !important;
-  }
-  .dropdown-item:focus,
-  .dropdown-item:active {
-    background-color: #f7f7f7 !important;
-    color: #222 !important;
-    outline: none !important;
-  }
-</style>
-
-<nav class="navbar navbar-expand-md bg-white border-bottom sticky-top shadow-sm" style="z-index:999;">
-  <div class="container-fluid px-4">
-
-    <!-- LOGO -->
-    <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="/listings">
-       <i class="fa-brands fa-artstation"></i>
-    </a>
-
-    <!-- CENTER SEARCH BAR -->
-    <div class="d-none d-md-flex flex-grow-1 justify-content-center px-4">
-      <form
-        action="/listings"
-        method="GET"
-        class="d-flex align-items-stretch bg-white rounded-pill w-100"
-        style="border:1px solid #ddd; box-shadow:0 1px 4px rgba(0,0,0,0.1); max-width:680px; height:48px;">
-
-        <!-- Where -->
-        <div class="d-flex flex-column justify-content-center px-3 flex-grow-1" style="min-width:0;">
-          <div style="font-size:0.62rem; font-weight:800; color:#222; line-height:1;">Where</div>
-          <input
-            type="text"
-            name="search"
-            placeholder="Search destinations"
-            value="<%= typeof search !== 'undefined' ? search : '' %>"
-            class="border-0 p-0 bg-transparent"
-            style="font-size:0.82rem; color:#717171; outline:none; width:100%; box-shadow:none;"
-            autocomplete="off" />
-        </div>
-
-        <div class="my-2 flex-shrink-0" style="width:1px; background:#ddd;"></div>
-
-        <!-- When -->
-        <div class="d-flex flex-column justify-content-center px-3 flex-grow-1" style="min-width:110px;">
-          <div style="font-size:0.62rem; font-weight:800; color:#222; line-height:1;">When</div>
-          <input
-            type="text"
-            name="when"
-            placeholder="Add dates"
-            class="border-0 p-0 bg-transparent"
-            style="font-size:0.82rem; color:#717171; outline:none; width:100%; box-shadow:none;" />
-        </div>
-
-        <div class="my-2 flex-shrink-0" style="width:1px; background:#ddd;"></div>
-
-        <!-- Who -->
-        <div class="d-flex flex-column justify-content-center px-3" style="min-width:90px;">
-          <div style="font-size:0.62rem; font-weight:800; color:#222; line-height:1;">Who</div>
-          <input
-            type="number"
-            name="guests"
-            placeholder="Add guests"
-            min="1"
-            class="border-0 p-0 bg-transparent"
-            style="font-size:0.82rem; color:#717171; outline:none; width:80px; box-shadow:none;" />
-        </div>
-
-        <!-- Search Button -->
-        <button
-          type="submit"
-          class="btn d-flex align-items-center justify-content-center rounded-circle flex-shrink-0 m-1"
-          style="width:38px; height:38px; background:#ff385c; color:#fff; border:none;
-                 box-shadow:none !important; outline:none !important;">
-          <i class="fa-solid fa-magnifying-glass" style="font-size:0.85rem;"></i>
-        </button>
-
-      </form>
-    </div>
-
-    <!-- RIGHT SIDE -->
-    <div class="d-flex align-items-center gap-1 ms-auto">
-
-      <!-- Become a host -->
-      <a href="/listings/new"
-         class="d-none d-md-block text-decoration-none fw-semibold text-dark px-3 py-2 rounded-pill"
-         style="font-size:0.88rem; transition:background 0.15s;"
-         onmouseover="this.style.background='#f7f7f7'"
-         onmouseout="this.style.background='transparent'">
-        Become a host
+      <!-- BRAND -->
+      <a class="wl-brand" href="/" aria-label="Wanderlust home">
+        <span class="wl-brand-mark"><i class="fa-solid fa-location-arrow"></i></span>
+        <span class="wl-brand-text">
+          <span class="wl-brand-name">Wanderlust</span>
+          <span class="wl-brand-tag">Stay · Explore · Wander</span>
+        </span>
       </a>
 
-      <!-- Globe -->
-      <button
-        class="btn border-0 rounded-circle d-flex align-items-center justify-content-center"
-        style="width:38px; height:38px; background:transparent;
-               box-shadow:none !important; outline:none !important;"
-        onmouseover="this.style.background='#f7f7f7'"
-        onmouseout="this.style.background='transparent'">
-        <i class="fa-solid fa-globe text-dark"></i>
+      <!-- MOBILE TOGGLE -->
+      <button class="navbar-toggler wl-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#wanderNavbar" aria-controls="wanderNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="wl-toggler-lines"><span></span><span></span></span>
       </button>
 
-      <!-- Hamburger + Avatar dropdown -->
-      <div class="dropdown">
-        <button
-          class="btn bg-white border d-flex align-items-center gap-2 rounded-pill px-3 py-2"
-          type="button"
-          id="abMenuBtn"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-          style="border-color:#ddd !important;
-                 box-shadow:none !important;
-                 outline:none !important;
-                 transition: box-shadow 0.2s;">
-          <i class="fa-solid fa-bars text-dark" style="font-size:0.85rem;"></i>
-          <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white fw-semibold"
-               style="width:28px; height:28px; font-size:0.8rem;">
-            <% if(currUser) { %>
-              <%= currUser.username[0].toUpperCase() %>
-            <% } else { %>
-              <i class="fa-solid fa-user" style="font-size:0.7rem;"></i>
-            <% } %>
-          </div>
-        </button>
+      <!-- NAV CONTENT -->
+      <div class="collapse navbar-collapse wl-collapse" id="wanderNavbar">
 
-        <!-- DROPDOWN MENU -->
-        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 py-2"
-            style="min-width:260px;">
-
-          <!-- ✅ Help Centre — linked -->
-          <li>
-            <a class="dropdown-item d-flex align-items-center gap-3 py-3" href="/help">
-              <i class="fa-regular fa-circle-question text-secondary"></i>
-              Help Centre
+        <!-- CENTER LINKS -->
+        <ul class="navbar-nav wl-nav-links mx-auto">
+          <li class="nav-item">
+            <a class="wl-nav-link <%= _isListings ? 'active' : '' %>" href="/listings" <%= _isListings ? 'aria-current="page"' : '' %>>
+              <i class="fa-solid fa-house-chimney"></i> Stays
             </a>
           </li>
-
-          <li><hr class="dropdown-divider my-1"></li>
-
-          <!-- Become a host promo -->
-          <li>
-            <a class="dropdown-item d-flex align-items-center justify-content-between gap-2 py-3"
-               href="/listings/new">
-              <div>
-                <div class="fw-bold" style="font-size:0.9rem;">Become a host</div>
-                <div class="text-muted" style="font-size:0.78rem; line-height:1.4;">
-                  It's easy to start hosting and<br>earn extra income.
-                </div>
-              </div>
-              <img
-                src="https://a0.muscache.com/im/pictures/airbnb-platform-assets/AirbnbPlatformAssets-1.0/Hosting_illustration.png"
-                onerror="this.style.display='none'"
-                alt="host"
-                style="width:48px; height:48px; object-fit:contain; flex-shrink:0;" />
+          <li class="nav-item">
+            <a class="wl-nav-link <%= _isExperiences ? 'active' : '' %>" href="/experiences" <%= _isExperiences ? 'aria-current="page"' : '' %>>
+              <i class="fa-solid fa-ticket"></i> Experiences
             </a>
           </li>
-
-          <li><hr class="dropdown-divider my-1"></li>
-
-    
-          <li>
-            <a class="dropdown-item d-flex align-items-center gap-3 py-3" href="/refer-host">
-              <i class="fa-solid fa-user-group text-secondary"></i>
-              Refer a host
+          <li class="nav-item">
+            <a class="wl-nav-link wl-nav-link--ai <%= _isPlanner ? 'active' : '' %>" href="/ai-planner" <%= _isPlanner ? 'aria-current="page"' : '' %>>
+              <i class="fa-solid fa-wand-magic-sparkles"></i> AI Planner <span class="wl-ai-tag">SMART</span>
             </a>
           </li>
-
-     
-          <li>
-            <a class="dropdown-item d-flex align-items-center gap-3 py-3" href="/co-host">
-              <i class="fa-solid fa-handshake text-secondary"></i>
-              Find a co-host
+          <li class="nav-item">
+            <a class="wl-nav-link <%= _isDestinations ? 'active' : '' %>" href="/destinations" <%= _isDestinations ? 'aria-current="page"' : '' %>>
+              <i class="fa-solid fa-earth-americas"></i> Destinations
             </a>
           </li>
-
-          <li><hr class="dropdown-divider my-1"></li>
-
-          <!-- Auth links -->
-          <% if(!currUser) { %>
-            <li>
-              <a class="dropdown-item d-flex align-items-center gap-3 py-3 fw-bold" href="/signup">
-                <i class="fa-solid fa-user-plus text-secondary"></i>
-                Sign up
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item d-flex align-items-center gap-3 py-3" href="/login">
-                <i class="fa-solid fa-right-to-bracket text-secondary"></i>
-                Log in
-              </a>
-            </li>
-          <% } %>
-
-          <% if(currUser) { %>
-            <li>
-              <a class="dropdown-item d-flex align-items-center gap-3 py-3" href="/listings/new">
-                <i class="fa-solid fa-house-chimney text-secondary"></i>
-                Add your home
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item d-flex align-items-center gap-3 py-3" href="/logout">
-                <i class="fa-solid fa-right-from-bracket text-secondary"></i>
-                Log out
-              </a>
-            </li>
-          <% } %>
-
         </ul>
-      </div>
 
+        <!-- RIGHT CONTROLS -->
+        <div class="wl-nav-right">
+
+          <% if (!currUser) { %>
+            <a href="/become-host" class="wl-host-link d-none d-md-inline-flex">
+              <i class="fa-solid fa-house-user"></i> Become a Host
+            </a>
+          <% } else if (_role === 'host') { %>
+            <a href="/host/dashboard" class="wl-host-link d-none d-md-inline-flex">
+              <i class="fa-solid fa-chart-line"></i> Host Dashboard
+            </a>
+          <% } else if (_role === 'admin') { %>
+            <a href="/admin" class="wl-host-link d-none d-md-inline-flex">
+              <i class="fa-solid fa-shield-halved"></i> Admin
+            </a>
+          <% } else { %>
+            <a href="/become-host" class="wl-host-link d-none d-md-inline-flex">
+              <i class="fa-solid fa-house-user"></i> Become a Host
+            </a>
+          <% } %>
+
+          <% if (currUser) { %>
+            <a href="/wishlists" class="nav-icon-btn d-none d-sm-inline-flex" title="Wishboards" aria-label="Wishboards">
+              <i class="fa-regular fa-heart"></i>
+            </a>
+            <a href="/messages" class="nav-icon-btn d-none d-sm-inline-flex position-relative" title="Messages" aria-label="Messages">
+              <i class="fa-regular fa-comment-dots"></i>
+              <% if (unreadMessages > 0) { %><span class="nav-badge-count"><%= unreadMessages %></span><% } %>
+            </a>
+            <a href="/notifications" class="nav-icon-btn d-none d-sm-inline-flex position-relative" title="Notifications" aria-label="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <% if (unreadNotifications > 0) { %><span class="nav-badge-count"><%= unreadNotifications %></span><% } %>
+            </a>
+          <% } %>
+
+          <!-- USER MENU -->
+          <div class="dropdown">
+            <button class="wl-user-btn" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open account menu">
+              <i class="fa-solid fa-bars"></i>
+              <% if (currUser) { %>
+                <span class="wl-avatar"><%= currUser.username.charAt(0).toUpperCase() %></span>
+              <% } else { %>
+                <span class="wl-avatar"><i class="fa-solid fa-user" style="font-size:.72rem;"></i></span>
+              <% } %>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end wl-menu mt-2" aria-labelledby="userMenuBtn">
+              <% if (!currUser) { %>
+                <li>
+                  <a class="dropdown-item fw-bold" href="/signup">
+                    <i class="fa-solid fa-user-plus"></i> Create an account
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/login">
+                    <i class="fa-solid fa-right-to-bracket"></i> Log in
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="/become-host"><i class="fa-solid fa-house-chimney"></i> Become a Host</a></li>
+                <li><a class="dropdown-item" href="/listings"><i class="fa-solid fa-house-chimney-window"></i> Explore Stays</a></li>
+                <li><a class="dropdown-item" href="/experiences"><i class="fa-solid fa-ticket"></i> Experiences</a></li>
+                <li><a class="dropdown-item" href="/ai-planner"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Trip Planner</a></li>
+                <li><a class="dropdown-item" href="/help"><i class="fa-regular fa-circle-question"></i> Help Centre</a></li>
+                <li><a class="dropdown-item" href="/trust"><i class="fa-solid fa-shield-halved"></i> Trust &amp; Safety</a></li>
+              <% } else { %>
+                <li class="wl-menu-head">
+                  <div class="fw-bold text-dark text-truncate"><%= currUser.username %></div>
+                  <div class="text-muted small text-truncate"><%= currUser.email %></div>
+                  <span class="badge mt-1 <%= _role === 'host' ? 'bg-danger-subtle text-danger' : (_role === 'admin' ? 'bg-dark text-white' : 'bg-light text-dark border') %> text-uppercase">
+                    <%= _role === 'host' ? 'Host' : (_role === 'admin' ? 'Administrator' : 'Traveler') %>
+                  </span>
+                </li>
+
+                <% if (_role === 'host') { %>
+                  <li class="wl-menu-section">Host tools</li>
+                  <li><a class="dropdown-item" href="/host/dashboard"><i class="fa-solid fa-chart-line"></i> Host Dashboard</a></li>
+                  <li><a class="dropdown-item" href="/host/listings"><i class="fa-solid fa-list-check"></i> My Listings</a></li>
+                  <li><a class="dropdown-item" href="/listings/new"><i class="fa-solid fa-plus"></i> Add Listing</a></li>
+                  <li><a class="dropdown-item" href="/experiences/new"><i class="fa-solid fa-ticket"></i> Add Experience</a></li>
+                  <li><a class="dropdown-item" href="/host/bookings"><i class="fa-solid fa-calendar-check"></i> Host Bookings</a></li>
+                  <li><a class="dropdown-item" href="/host/experiences"><i class="fa-solid fa-star"></i> Host Experiences</a></li>
+                  <li><a class="dropdown-item" href="/host/calendar"><i class="fa-regular fa-calendar-days"></i> Availability Calendar</a></li>
+                  <li><a class="dropdown-item" href="/host/earnings"><i class="fa-solid fa-wallet"></i> Earnings &amp; Payouts</a></li>
+                <% } %>
+
+                <% if (_role === 'admin') { %>
+                  <li class="wl-menu-section">Administration</li>
+                  <li><a class="dropdown-item fw-bold" href="/admin"><i class="fa-solid fa-shield-halved"></i> Admin Dashboard</a></li>
+                <% } %>
+
+                <li class="wl-menu-section">Travel</li>
+                <li><a class="dropdown-item" href="/trips"><i class="fa-solid fa-suitcase-rolling"></i> My Trips &amp; Bookings</a></li>
+                <li><a class="dropdown-item" href="/ai-planner"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Trip Planner</a></li>
+                <li><a class="dropdown-item" href="/wishlists"><i class="fa-solid fa-heart"></i> Wishboards</a></li>
+                <li><a class="dropdown-item" href="/profile"><i class="fa-solid fa-id-card"></i> Profile &amp; Preferences</a></li>
+                <li><a class="dropdown-item" href="/travel-personality"><i class="fa-solid fa-compass-drafting"></i> Travel Personality</a></li>
+                <li>
+                  <a class="dropdown-item" href="/messages">
+                    <i class="fa-regular fa-comment-dots"></i> Messages
+                    <% if (unreadMessages > 0) { %><span class="badge bg-danger rounded-pill"><%= unreadMessages %></span><% } %>
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="/notifications">
+                    <i class="fa-regular fa-bell"></i> Notifications
+                    <% if (unreadNotifications > 0) { %><span class="badge bg-danger rounded-pill"><%= unreadNotifications %></span><% } %>
+                  </a>
+                </li>
+
+                <% if (_role === 'user') { %>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item fw-bold text-danger" href="/become-host"><i class="fa-solid fa-house-flag"></i> Become a Host</a></li>
+                <% } %>
+
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Log out</a></li>
+              <% } %>
+            </ul>
+          </div>
+        </div>
+
+      </div>
     </div>
-  </div>
-</nav>
+  </nav>
+</header>

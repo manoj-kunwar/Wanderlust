@@ -1,0 +1,75 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+      <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 bg-white">
+        <h2 class="fw-bold mb-1">Edit Experience</h2>
+        <p class="text-muted small mb-4">Update experience details, duration, capacity, and pricing.</p>
+
+        <form action="/experiences/<%= experience._id %>?_method=PUT" method="POST" enctype="multipart/form-data">
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Experience Title</label>
+            <input type="text" name="experience[title]" value="<%= experience.title %>" class="form-control rounded-3" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Description</label>
+            <textarea name="experience[description]" rows="4" class="form-control rounded-3" required><%= experience.description %></textarea>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Category</label>
+              <select name="experience[category]" class="form-select rounded-3">
+                <option value="adventure" <%= experience.category==='adventure'?'selected':'' %>>🧗 Adventure</option>
+                <option value="water-sports" <%= experience.category==='water-sports'?'selected':'' %>>🌊 Water Sports</option>
+                <option value="cooking" <%= experience.category==='cooking'?'selected':'' %>>🍳 Cooking Class</option>
+                <option value="city-tours" <%= experience.category==='city-tours'?'selected':'' %>>🏙️ City Tour</option>
+                <option value="hiking" <%= experience.category==='hiking'?'selected':'' %>>🥾 Hiking & Trekking</option>
+                <option value="boat-tours" <%= experience.category==='boat-tours'?'selected':'' %>>⛵ Boat Tour</option>
+                <option value="photography" <%= experience.category==='photography'?'selected':'' %>>📸 Photography</option>
+                <option value="wellness" <%= experience.category==='wellness'?'selected':'' %>>🧘 Wellness & Yoga</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Price per person (₹)</label>
+              <input type="number" name="experience[price]" value="<%= experience.price %>" class="form-control rounded-3" required>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Duration</label>
+              <input type="text" name="experience[duration]" value="<%= experience.duration %>" class="form-control rounded-3">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Capacity</label>
+              <input type="number" name="experience[capacity]" value="<%= experience.capacity %>" class="form-control rounded-3">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Location</label>
+            <input type="text" name="experience[location]" value="<%= experience.location %>" class="form-control rounded-3" required>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-bold">Replace Cover Image</label>
+            <input type="file" name="experience[image]" accept="image/*" class="form-control rounded-3">
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="/experiences/<%= experience._id %>" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+            <button type="submit" class="btn-primary-wander rounded-pill px-4 flex-grow-1">Save Changes</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>

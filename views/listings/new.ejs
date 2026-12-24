@@ -1,176 +1,195 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="container my-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-7 col-md-9">
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container">
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <a href="/host/dashboard">Host dashboard</a> <i class="fa-solid fa-chevron-right"></i>
+      <span>Add listing</span>
+    </nav>
 
-      <div class="card shadow-sm border-0 rounded-4">
-        <div class="card-body p-4 p-md-5">
+    <div class="dash-head">
+      <div>
+        <span class="dash-eyebrow"><i class="fa-solid fa-house-chimney"></i> Host community</span>
+        <h1>List your place on <span class="italic-accent">Wanderlust</span></h1>
+        <p>Reach mindful travelers searching for unique, sustainable homes. Fill in the essentials — you can refine everything later.</p>
+      </div>
+    </div>
 
-          <h2 class="fw-bold mb-1">🏠 List your place</h2>
-          <p class="text-muted mb-4">Fill in the details to add your listing.</p>
+    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
+      <div class="row g-4">
 
-          <form
-            method="POST"
-            action="/listings"
-            novalidate
-            class="needs-validation"
-            enctype="multipart/form-data">
+        <!-- FORM MAIN -->
+        <div class="col-lg-8">
+          <div class="detail-card">
 
             <!-- BASIC INFO -->
-            <h6 class="fw-bold text-uppercase text-muted border-bottom pb-2 mb-3">
-              Basic Info
-            </h6>
+            <div class="detail-section" style="padding-top:.2rem;">
+              <span class="detail-label">01 — The essentials</span>
+              <h3 class="mb-3">Basic information</h3>
 
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
-              <input
-                name="listing[title]"
-                type="text"
-                class="form-control rounded-3"
-                placeholder="Add a catchy title"
-                required />
-              <div class="invalid-feedback">Please enter a title.</div>
+              <div class="mb-3">
+                <label class="form-label" for="lTitle">Listing title <span class="text-danger">*</span></label>
+                <input id="lTitle" name="listing[title]" type="text" class="form-control" placeholder="e.g. Mountain Mist Eco Chalet" required>
+                <div class="invalid-feedback">Please enter a catchy title.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="lDesc">Description</label>
+                <textarea id="lDesc" name="listing[description]" class="form-control" rows="5" placeholder="Describe the ambiance, scenic views, nearby trails and the little details that make the space special…"></textarea>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-7">
+                  <label class="form-label" for="lCategory">Category <span class="text-danger">*</span></label>
+                  <select id="lCategory" name="listing[category]" class="form-select" required>
+                    <option value="" disabled selected>Select category</option>
+                    <option value="trending">🔥 Trending</option>
+                    <option value="beach">🏖️ Beach</option>
+                    <option value="mountains">⛰️ Mountains</option>
+                    <option value="adventure">🧗 Adventure</option>
+                    <option value="luxury">💎 Luxury</option>
+                    <option value="budget">💰 Budget</option>
+                    <option value="family">👨‍👩‍👧‍👦 Family</option>
+                    <option value="couples">💑 Couples</option>
+                    <option value="solo">🎒 Solo Traveler</option>
+                    <option value="nature">🍃 Nature</option>
+                    <option value="food">🍲 Food &amp; Wine</option>
+                    <option value="rooms">🛏️ Rooms</option>
+                    <option value="iconic-cities">🏙️ Iconic Cities</option>
+                    <option value="castles">🏰 Castles</option>
+                    <option value="amazing-pools">🏊 Amazing Pools</option>
+                    <option value="camping">⛺ Camping</option>
+                    <option value="farms">🚜 Farms</option>
+                    <option value="arctic">❄️ Arctic</option>
+                    <option value="domes">🛖 Domes</option>
+                    <option value="boats">⛵ Boats</option>
+                  </select>
+                  <div class="invalid-feedback">Please pick a category.</div>
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label" for="lPrice">Price per night (₹) <span class="text-danger">*</span></label>
+                  <input id="lPrice" name="listing[price]" type="number" min="0" class="form-control" placeholder="e.g. 3500" required>
+                  <div class="invalid-feedback">Please specify the nightly rate.</div>
+                </div>
+              </div>
             </div>
 
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Description</label>
-              <textarea
-                name="listing[description]"
-                class="form-control rounded-3"
-                rows="4"
-                placeholder="Describe what makes your place special..."></textarea>
+            <!-- LOCATION -->
+            <div class="detail-section">
+              <span class="detail-label">02 — Where it is</span>
+              <h3 class="mb-3">Location</h3>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="lLoc">Location / city <span class="text-danger">*</span></label>
+                  <input id="lLoc" name="listing[location]" type="text" class="form-control" placeholder="e.g. Anjuna, Goa" required>
+                  <div class="invalid-feedback">Please provide the city or locality.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="lCountry">Country <span class="text-danger">*</span></label>
+                  <input id="lCountry" name="listing[country]" type="text" class="form-control" placeholder="e.g. India" required>
+                  <div class="invalid-feedback">Please provide the country.</div>
+                </div>
+              </div>
+              <div class="form-text mt-2"><i class="fa-solid fa-location-crosshairs me-1"></i> We'll place your stay on the map automatically from this address.</div>
+            </div>
+
+            <!-- CAPACITY -->
+            <div class="detail-section">
+              <span class="detail-label">03 — Space &amp; capacity</span>
+              <h3 class="mb-3">How many can it host?</h3>
+              <div class="row g-3">
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="lGuests">Max guests</label>
+                  <input id="lGuests" name="listing[guests]" type="number" min="1" value="2" class="form-control">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="lBedrooms">Bedrooms</label>
+                  <input id="lBedrooms" name="listing[bedrooms]" type="number" min="0" value="1" class="form-control">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="lBeds">Beds</label>
+                  <input id="lBeds" name="listing[beds]" type="number" min="1" value="1" class="form-control">
+                </div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label" for="lBaths">Bathrooms</label>
+                  <input id="lBaths" name="listing[bathrooms]" type="number" min="0" value="1" class="form-control">
+                </div>
+              </div>
+            </div>
+
+            <!-- AMENITIES -->
+            <div class="detail-section">
+              <span class="detail-label">04 — Comforts</span>
+              <h3 class="mb-3">Amenities offered</h3>
+              <div class="row row-cols-2 row-cols-md-4 g-2">
+                <% const _items = [['Wifi','Wifi',1],['Kitchen','Kitchen',1],['Free parking','Free parking',1],['Air conditioning','Air conditioning',1],['Pool','Pool',0],['Dedicated workspace','Workspace',0],['TV','TV',0],['Pet friendly','Pet friendly',0]]; %>
+                <% _items.forEach(function(it, i) { %>
+                  <div class="col">
+                    <label class="filter-check border" for="am<%= i+1 %>" style="height:100%;">
+                      <input class="form-check-input mt-0" type="checkbox" name="listing[amenities]" value="<%= it[0] %>" id="am<%= i+1 %>" <%= it[2] ? 'checked' : '' %>>
+                      <span><%= it[1] %></span>
+                    </label>
+                  </div>
+                <% }); %>
+              </div>
             </div>
 
             <!-- PHOTO -->
-            <h6 class="fw-bold text-uppercase text-muted border-bottom pb-2 mb-3 mt-4">
-              Photo
-            </h6>
-
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Upload Image</label>
-              <input
-                name="listing[image]"
-                type="file"
-                class="form-control rounded-3"
-                accept="image/*"
-                onchange="previewImg(this)" />
+            <div class="detail-section">
+              <span class="detail-label">05 — First impressions</span>
+              <h3 class="mb-3">Cover photo</h3>
+              <label class="form-label" for="lImage">Upload an image</label>
+              <input id="lImage" name="listing[image]" type="file" class="form-control" accept="image/*">
+              <div class="form-text mt-2">JPG, PNG or WEBP up to 5 MB. Landscape images at least 1600px wide look best. If you skip this, a scenic default photo is used.</div>
             </div>
 
-            <!-- Image preview -->
-            <div id="imgPreview" class="mb-3" style="display:none;">
-              <img
-                id="prevImg"
-                src=""
-                alt="preview"
-                class="img-fluid rounded-3 w-100"
-                style="max-height:220px; object-fit:cover;" />
-            </div>
-
-            <!-- CATEGORY -->
-            <div class="mb-3">
-              <label class="form-label fw-semibold">
-                Category <span class="text-danger">*</span>
-              </label>
-              <select name="listing[category]" class="form-select rounded-3" required>
-                <option value="" disabled selected>-- Select a category --</option>
-                <option value="trending">🔥 Trending</option>
-                <option value="rooms">🛏️ Rooms</option>
-                <option value="iconic-cities">🏙️ Iconic Cities</option>
-                <option value="mountains">⛰️ Mountains</option>
-                <option value="castles">🏰 Castles</option>
-                <option value="amazing-pools">🏊 Amazing Pools</option>
-                <option value="camping">⛺ Camping</option>
-                <option value="farms">🐄 Farms</option>
-                <option value="arctic">❄️ Arctic</option>
-                <option value="domes">🏠 Domes</option>
-                <option value="boats">🚢 Boats</option>
-              </select>
-              <div class="invalid-feedback">Please select a category.</div>
-            </div>
-
-            <!-- PRICING & LOCATION -->
-            <h6 class="fw-bold text-uppercase text-muted border-bottom pb-2 mb-3 mt-4">
-              Pricing & Location
-            </h6>
-
-            <div class="row g-3 mb-3">
-              <div class="col-md-4">
-                <label class="form-label fw-semibold">
-                  Price/night <span class="text-danger">*</span>
-                </label>
-                <div class="input-group">
-                  <span class="input-group-text">₹</span>
-                  <input
-                    name="listing[price]"
-                    type="number"
-                    min="0"
-                    class="form-control rounded-end-3"
-                    placeholder="0"
-                    required />
-                  <div class="invalid-feedback">Enter a valid price.</div>
+            <!-- SUSTAINABILITY -->
+            <div class="detail-section" style="padding-bottom:.2rem;">
+              <span class="detail-label">06 — Travel lightly</span>
+              <h3 class="mb-3">Sustainability &amp; policies</h3>
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <label class="form-label" for="lEco">Eco score (0–100)</label>
+                  <input id="lEco" name="listing[ecoScore]" type="number" min="0" max="100" value="82" class="form-control">
+                </div>
+                <div class="col-md-7">
+                  <label class="form-label" for="lPolicy">Cancellation policy</label>
+                  <select id="lPolicy" name="listing[cancellationPolicy]" class="form-select">
+                    <option value="Flexible — Free cancellation up to 48 hours before check-in" selected>Flexible (48h free)</option>
+                    <option value="Moderate — Free cancellation up to 5 days before check-in">Moderate (5 days free)</option>
+                    <option value="Strict — 50% refund up to 7 days before check-in">Strict</option>
+                  </select>
                 </div>
               </div>
-              <div class="col-md-8">
-                <label class="form-label fw-semibold">
-                  Country <span class="text-danger">*</span>
-                </label>
-                <input
-                  name="listing[country]"
-                  type="text"
-                  class="form-control rounded-3"
-                  placeholder="e.g. India"
-                  required />
-                <div class="invalid-feedback">Enter a country.</div>
-              </div>
             </div>
 
-            <div class="mb-4">
-              <label class="form-label fw-semibold">
-                Location / Address <span class="text-danger">*</span>
-              </label>
-              <input
-                name="listing[location]"
-                type="text"
-                class="form-control rounded-3"
-                placeholder="e.g. Baga Beach, North Goa"
-                required />
-              <div class="invalid-feedback">Enter a location.</div>
-            </div>
-
-            <button type="submit" class="btn btn-danger w-100 py-3 fw-bold rounded-3">
-              <i class="fa-solid fa-plus me-2"></i>Create Listing
-            </button>
-
-          </form>
+          </div>
         </div>
+
+        <!-- SIDEBAR -->
+        <div class="col-lg-4">
+          <div class="booking-widget-card" style="position: sticky; top: 100px;">
+            <span class="eyebrow" style="margin-bottom:.5rem;">Ready to go live?</span>
+            <h3 class="mb-2" style="font-size: 1.5rem;">Publish your stay</h3>
+            <p class="text-muted small mb-3">Your listing goes live immediately and appears in search and category pages.</p>
+
+            <div class="d-flex flex-column gap-2 mb-4">
+              <div class="d-flex align-items-center gap-2 small fw-semibold" style="color: var(--ink-soft);"><i class="fa-solid fa-circle-check" style="color: var(--teal);"></i> Required fields marked with *</div>
+              <div class="d-flex align-items-center gap-2 small fw-semibold" style="color: var(--ink-soft);"><i class="fa-solid fa-circle-check" style="color: var(--teal);"></i> Transparent 12% guest service fee</div>
+              <div class="d-flex align-items-center gap-2 small fw-semibold" style="color: var(--ink-soft);"><i class="fa-solid fa-circle-check" style="color: var(--teal);"></i> Edit pricing &amp; availability anytime</div>
+            </div>
+
+            <button type="submit" class="btn-primary-wander w-100 py-3">
+              <i class="fa-solid fa-plus"></i> Publish listing
+            </button>
+            <a href="/host/dashboard" class="btn btn-outline-dark w-100 mt-2">Cancel</a>
+
+            <div class="booking-note"><i class="fa-solid fa-shield-halved"></i> You stay in control — pause or delete anytime.</div>
+          </div>
+        </div>
+
       </div>
-
-    </div>
+    </form>
   </div>
-</div>
-
-<script>
-  function previewImg(input) {
-    if (input.files && input.files[0]) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        document.getElementById('prevImg').src = e.target.result;
-        document.getElementById('imgPreview').style.display = 'block';
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-  }
-
-  (() => {
-    document.querySelectorAll('.needs-validation').forEach(form => {
-      form.addEventListener('submit', e => {
-        if (!form.checkValidity()) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        form.classList.add('was-validated');
-      });
-    });
-  })();
-</script>
+</section>

@@ -1,0 +1,67 @@
+<% layout("layouts/boilerplate") %>
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- THREAD HEADER -->
+      <div class="d-flex align-items-center justify-content-between pb-3 border-bottom mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <a href="/messages" class="text-dark fs-5 text-decoration-none"><i class="fa-solid fa-arrow-left"></i></a>
+          <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+               style="width: 40px; height: 40px; background: var(--primary-gradient); font-size: 1rem;">
+            <%= otherUser ? otherUser.username.charAt(0).toUpperCase() : 'U' %>
+          </div>
+          <div>
+            <h5 class="fw-bold mb-0"><%= otherUser ? otherUser.username : 'User' %></h5>
+            <div class="text-muted small"><%= otherUser ? otherUser.email : '' %></div>
+          </div>
+        </div>
+
+        <% if (listing) { %>
+          <a href="/listings/<%= listing._id %>" class="btn btn-sm btn-outline-dark rounded-pill px-3 text-truncate" style="max-width: 220px;">
+            <i class="fa-solid fa-house-chimney me-1"></i> <%= listing.title %>
+          </a>
+        <% } %>
+      </div>
+
+      <!-- MESSAGES THREAD CONTAINER -->
+      <div class="card border rounded-4 p-3 mb-3 bg-light shadow-sm" style="min-height: 400px; max-height: 520px; overflow-y: auto;" id="msgContainer">
+        <% for (let msg of messages) { %>
+          <% const isMe = msg.sender && msg.sender._id.equals(currUser._id); %>
+          <div class="d-flex mb-3 <%= isMe ? 'justify-content-end' : 'justify-content-start' %>">
+            <div class="p-3 rounded-4 shadow-sm"
+                 style="max-width: 75%; background: <%= isMe ? 'linear-gradient(135deg, #d9552f 0%, #e05638 100%)' : '#ffffff' %>; color: <%= isMe ? '#ffffff' : '#222222' %>;">
+              <div class="small mb-1"><%= msg.text %></div>
+              <div class="text-end" style="font-size: 0.65rem; opacity: 0.8;">
+                <%= new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) %>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- SEND INPUT BAR -->
+      <form action="/messages/send" method="POST" class="d-flex gap-2">
+        <input type="hidden" name="conversationId" value="<%= conversationId %>">
+        <input type="hidden" name="recipientId" value="<%= otherUser._id %>">
+        <% if (listing) { %>
+          <input type="hidden" name="listingId" value="<%= listing._id %>">
+        <% } %>
+        <input type="text" name="text" placeholder="Type a message..." class="form-control rounded-pill px-4 shadow-sm" autocomplete="off" required>
+        <button type="submit" class="btn-primary-wander rounded-pill px-4">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scroll to bottom of messages container
+  const box = document.getElementById('msgContainer');
+  if (box) {
+    box.scrollTop = box.scrollHeight;
+  }
+</script>

@@ -1,0 +1,109 @@
+<% layout("layouts/boilerplate") %>
+
+<section class="pt-4 pt-lg-5 pb-5">
+  <div class="container">
+
+    <div class="dash-head">
+      <div>
+        <span class="dash-eyebrow"><i class="fa-solid fa-heart"></i> Saved for later</span>
+        <h1>My <span class="italic-accent">wishboards</span></h1>
+        <p>Organize places you love into custom travel boards and share them with friends.</p>
+      </div>
+      <button class="btn-primary-wander" data-bs-toggle="modal" data-bs-target="#newBoardModal">
+        <i class="fa-solid fa-plus"></i> Create Wishboard
+      </button>
+    </div>
+
+    <% if (wishlists.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="fa-regular fa-heart"></i></div>
+        <h4>No wishboards yet.</h4>
+        <p class="text-muted mx-auto mb-4" style="max-width: 420px;">Tap the heart icon on any stay to start saving your favourites. Boards are a lovely way to plan with friends.</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <a href="/listings" class="btn btn-dark"><i class="fa-solid fa-house-chimney"></i> Explore stays</a>
+          <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#newBoardModal"><i class="fa-solid fa-plus"></i> New wishboard</button>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4">
+        <% for (let board of wishlists) { %>
+          <% const firstImg = board.listings && board.listings[0] && board.listings[0].image ? board.listings[0].image.url : null; %>
+          <div class="col" data-reveal>
+            <article class="board-card">
+              <a href="/wishlists/<%= board._id %>" class="board-media" aria-label="Open wishboard <%= board.name %>">
+                <% if (firstImg) { %>
+                  <img src="<%= firstImg %>" alt="<%= board.name %>">
+                <% } else { %>
+                  <i class="fa-regular fa-heart board-empty-ico"></i>
+                <% } %>
+                <span class="board-icon"><%= board.icon || '❤️' %></span>
+                <% if (board.isPublic) { %><span class="badge">Public</span><% } %>
+              </a>
+              <div class="board-body">
+                <a href="/wishlists/<%= board._id %>" class="board-title"><%= board.name %></a>
+                <div class="board-count">
+                  <%= board.listings ? board.listings.length : 0 %> saved place<%= (board.listings && board.listings.length === 1) ? '' : 's' %>
+                </div>
+                <% if (board.description) { %>
+                  <p class="board-desc mb-0"><%= board.description %></p>
+                <% } %>
+                <a href="/wishlists/<%= board._id %>" class="board-foot text-decoration-none">
+                  <span>Open board</span>
+                  <span class="stay-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+              </div>
+            </article>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- CREATE WISHBOARD MODAL -->
+<div class="modal fade" id="newBoardModal" tabindex="-1" aria-labelledby="newBoardModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold" id="newBoardModalLabel">Create New Wishboard</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/wishlists" method="POST">
+        <div class="modal-body py-3">
+          <div class="mb-3">
+            <label class="form-label">Board Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Goa 2027 or Mountain Escape" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description <span class="text-muted fw-normal">(optional)</span></label>
+            <textarea name="description" class="form-control" rows="2" placeholder="Dream stays for summer vacation..."></textarea>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-4">
+              <label class="form-label">Icon</label>
+              <select name="icon" class="form-select">
+                <option value="🏖️">🏖️ Beach</option>
+                <option value="🏔️">🏔️ Mountain</option>
+                <option value="💑">💑 Romance</option>
+                <option value="💰">💰 Budget</option>
+                <option value="🌲">🌲 Nature</option>
+                <option value="🏰">🏰 Luxury</option>
+                <option value="❤️" selected>❤️ Heart</option>
+              </select>
+            </div>
+            <div class="col-8 d-flex align-items-center pt-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="isPublic" id="pubSwitch">
+                <label class="form-check-label small fw-semibold" for="pubSwitch">Public (shareable via link)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-primary-wander">Create board</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

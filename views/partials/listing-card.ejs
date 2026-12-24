@@ -1,0 +1,58 @@
+<%
+  const _likedIds = (typeof userWishlistIds !== 'undefined' && userWishlistIds) ? userWishlistIds : [];
+  const _isLiked = _likedIds.includes(listing._id.toString());
+  const _reviews = Array.isArray(listing.reviews) ? listing.reviews : [];
+  const _validReviews = _reviews.filter(r => r && r.rating != null && !isNaN(Number(r.rating)));
+  const _avgRating = _validReviews.length ? (_validReviews.reduce((s, r) => s + Number(r.rating), 0) / _validReviews.length).toFixed(1) : null;
+  const _img = (listing.image && listing.image.url) ? listing.image.url : 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80';
+  const _cat = (listing.category || 'stay').replace(/-/g, ' ');
+%>
+<article class="stay-card">
+  <div class="stay-media">
+    <a href="/listings/<%= listing._id %>" aria-label="View <%= listing.title %>">
+      <img src="<%= _img %>" alt="<%= listing.title %>" loading="lazy">
+    </a>
+
+    <div class="stay-media-top">
+      <% if (listing.ecoScore) { %>
+        <span class="badge-eco">🌱 Eco <%= listing.ecoScore %></span>
+      <% } %>
+      <% if (listing.isVerified) { %>
+        <span class="badge-verified">✓ Verified</span>
+      <% } %>
+    </div>
+
+    <button class="heart-btn <%= _isLiked ? 'liked' : '' %>" type="button"
+            onclick="toggleWishlist(event, '<%= listing._id %>')"
+            data-logged-in="<%= currUser ? 'true' : 'false' %>"
+            title="Save to Wishboard" aria-label="Save <%= listing.title %> to Wishboard">
+      <i class="<%= _isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart' %>"></i>
+    </button>
+
+    <div class="stay-media-bottom">
+      <span class="stay-chip"><i class="fa-solid fa-user-group"></i> <%= listing.guests || 2 %> guests</span>
+    </div>
+  </div>
+
+  <a href="/listings/<%= listing._id %>" class="stay-body">
+    <div class="stay-tagline">
+      <span><%= _cat %></span>
+      <span class="stay-rating">
+        <% if (_avgRating !== null) { %>
+          <i class="fa-solid fa-star"></i> <%= _avgRating %>
+        <% } else { %>
+          <span class="new">New</span>
+        <% } %>
+      </span>
+    </div>
+    <h3 class="stay-title"><%= listing.title %></h3>
+    <div class="stay-location"><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></div>
+    <div class="stay-foot">
+      <div class="stay-price">
+        <strong>₹<%= Number(listing.price || 0).toLocaleString('en-IN') %></strong> / night
+        <span class="tax-info text-muted small" style="display: none;"> + 12% GST</span>
+      </div>
+      <span class="stay-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+    </div>
+  </a>
+</article>

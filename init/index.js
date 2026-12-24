@@ -21,6 +21,10 @@ async function main() {
 }
 
 const initDB = async () => {
+    if (process.env.NODE_ENV === "production") {
+        console.error("Refusing to seed database in production environment.");
+        return;
+    }
     await Listing.deleteMany({});
     initData.data = initData.data.map((obj) => ({...obj, 
         owner:"698a02df961928e7a9effb32",

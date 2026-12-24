@@ -1,0 +1,839 @@
+<% layout("layouts/boilerplate") %>
+
+<style>
+  .activity-card {
+    transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+  }
+  .activity-card:hover {
+    border-left-color: var(--primary);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+  }
+  .activity-card.activity-highlight {
+    border-left-color: var(--primary) !important;
+    background-color: #fff9fa !important;
+    transform: translateX(4px);
+  }
+  .map-sticky-container {
+    position: sticky;
+    top: 90px;
+    z-index: 10;
+  }
+  .prompt-chip {
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .prompt-chip:hover {
+    background-color: #d9552f !important;
+    color: white !important;
+  }
+  .custom-marker {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .custom-marker:hover {
+    transform: scale(1.2);
+  }
+</style>
+
+<div class="container-fluid px-lg-5 my-4">
+
+  <!-- ── 1. TRIP HEADER & STATUS BAR ── -->
+  <div class="card border-0 rounded-4 shadow-sm p-4 mb-4 bg-white">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+          <span class="badge rounded-pill px-3 py-1 fw-bold text-uppercase" style="background: #fbede6; color: #d9552f; font-size: 0.75rem;">
+            ✨ AI Smart Trip Planner
+          </span>
+          <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">
+            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Saved to My Trips
+          </span>
+          <% if (trip.isCollaborative) { %>
+            <span class="badge bg-dark-subtle text-dark rounded-pill px-3 py-1">
+              <i class="fa-solid fa-users me-1"></i> Collaborative Trip
+            </span>
+          <% } %>
+          <span class="badge bg-light text-secondary border rounded-pill px-3 py-1" title="Weather-Ready Architecture">
+            🌤️ Weather-Ready
+          </span>
+        </div>
+
+        <h2 class="fw-bold mb-1"><%= trip.title %></h2>
+        <div class="d-flex align-items-center gap-3 text-muted small flex-wrap mt-2">
+          <span><i class="fa-solid fa-location-dot text-danger me-1"></i><strong><%= trip.destination %></strong></span>
+          <span>•</span>
+          <span><i class="fa-regular fa-calendar me-1"></i><%= trip.days %> Days</span>
+          <span>•</span>
+          <span><i class="fa-solid fa-user-group me-1"></i><%= trip.travelers %> Traveler<%= trip.travelers === 1 ? '' : 's' %></span>
+          <span>•</span>
+          <span class="badge bg-light text-dark border"><%= trip.travelStyle %></span>
+          <% if (trip.preferences && trip.preferences.foodPreference && trip.preferences.foodPreference !== 'Any') { %>
+            <span class="badge bg-light text-dark border">🥗 <%= trip.preferences.foodPreference %></span>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <a href="/trips" class="btn btn-outline-dark rounded-pill px-3 btn-sm">
+          <i class="fa-solid fa-suitcase-rolling me-1"></i> All My Trips
+        </a>
+        <button class="btn btn-outline-secondary rounded-pill px-3 btn-sm" onclick="navigator.clipboard.writeText(window.location.href); alert('Trip link copied! 📋 Share with friends to collaborate.');">
+          <i class="fa-solid fa-share-nodes me-1"></i> Share
+        </button>
+        <% if (canEdit) { %>
+          <button class="btn btn-dark rounded-pill px-3 btn-sm" data-bs-toggle="modal" data-bs-target="#inviteModal">
+            <i class="fa-solid fa-user-plus me-1"></i> Invite Friends
+          </button>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 2. TWO-COLUMN LAYOUT (DESKTOP: LEFT ITINERARY, RIGHT MAP + BUDGET) ── -->
+  <div class="row g-4">
+
+    <!-- ── LEFT COLUMN: ITINERARY, AI MODIFY, COLLABORATION ── -->
+    <div class="col-lg-7 order-1 order-lg-1">
+
+      <!-- ── AI MODIFY TRIP PANEL (SECTION 12) ── -->
+      <% if (canEdit) { %>
+        <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white" id="ai-modify-box">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="fa-solid fa-wand-magic-sparkles text-danger me-2"></i>Ask AI to Modify Itinerary
+            </h5>
+            <span class="badge bg-light text-muted border small">In-Place Smart Update</span>
+          </div>
+          <p class="text-muted small mb-3">
+            Want to tweak your schedule, reduce expenses, or add activities? Let AI update your itinerary seamlessly while keeping unchanged days intact.
+          </p>
+
+          <form action="/trips/plan/<%= trip._id %>/ai-modify" method="POST" id="modifyTripForm">
+            <div class="input-group mb-2">
+              <input type="text" name="prompt" id="modifyPromptInput" class="form-control rounded-start-pill ps-3"
+                     placeholder="e.g. Make Day 2 cheaper, add more adventure, keep total below ₹35,000..." required>
+              <button type="submit" class="btn btn-dark rounded-end-pill px-4" id="modifySubmitBtn">
+                <span id="modifyBtnText">Modify</span>
+                <span id="modifySpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Suggestions Chips -->
+          <div class="d-flex gap-1 flex-wrap mt-2 align-items-center">
+            <span class="small text-muted me-1">Try:</span>
+            <button type="button" class="badge rounded-pill bg-light text-dark border p-1 px-2 prompt-chip" onclick="setModifyPrompt('Make Day 2 cheaper with budget friendly alternatives')">Make Day 2 cheaper</button>
+            <button type="button" class="badge rounded-pill bg-light text-dark border p-1 px-2 prompt-chip" onclick="setModifyPrompt('Add more outdoor adventure and water activities')">Add adventure</button>
+            <button type="button" class="badge rounded-pill bg-light text-dark border p-1 px-2 prompt-chip" onclick="setModifyPrompt('Make the trip more relaxed with slower mornings')">Make it relaxed</button>
+            <button type="button" class="badge rounded-pill bg-light text-dark border p-1 px-2 prompt-chip" onclick="setModifyPrompt('Add authentic vegetarian dining spots')">Vegetarian dining</button>
+            <button type="button" class="badge rounded-pill bg-light text-dark border p-1 px-2 prompt-chip" onclick="setModifyPrompt('Don\'t schedule any activities before 9:30 AM')">No early starts</button>
+            <% if (remaining < 0) { %>
+              <button type="button" class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle p-1 px-2 prompt-chip fw-bold" onclick="setModifyPrompt('Reduce total expenses to stay within my budget of ₹<%= trip.budget.total %>')">
+                ⚡ Reduce cost under budget
+              </button>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- ── RECOMMENDED REAL STAY CARD ── -->
+      <% if (trip.recommendedStay && trip.recommendedStay.name) { %>
+        <div class="card border rounded-4 shadow-sm overflow-hidden mb-4 bg-white">
+          <div class="row g-0 align-items-center">
+            <div class="col-sm-4 position-relative">
+              <% if (trip.recommendedStay.imageUrl) { %>
+                <img src="<%= trip.recommendedStay.imageUrl %>"
+                     alt="<%= trip.recommendedStay.name %>" class="w-100 h-100 object-fit-cover" style="min-height: 180px;">
+              <% } else { %>
+                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted" style="min-height: 180px;">
+                  <i class="fa-solid fa-hotel fs-1"></i>
+                </div>
+              <% } %>
+              <span class="badge bg-danger position-absolute top-0 start-0 m-2 rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                🏨 Recommended Stay
+              </span>
+            </div>
+            <div class="col-sm-8 p-3 p-md-4">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="small text-muted text-uppercase fw-bold"><i class="fa-solid fa-location-dot me-1"></i><%= trip.recommendedStay.location %></span>
+                <span class="small fw-bold">
+                  <i class="fa-solid fa-star text-warning"></i> 
+                  <%= (trip.recommendedStay.rating && trip.recommendedStay.rating > 0) ? trip.recommendedStay.rating.toFixed(1) : 'New' %>
+                </span>
+              </div>
+              <h5 class="fw-bold mb-1"><%= trip.recommendedStay.name %></h5>
+              <p class="text-muted small mb-3">Authentic verified stay matched to your destination and budget.</p>
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
+                <div>
+                  <span class="fs-6 fw-bold text-dark">₹<%= trip.recommendedStay.pricePerNight ? trip.recommendedStay.pricePerNight.toLocaleString("en-IN") : '0' %></span>
+                  <span class="text-muted small"> /night</span>
+                </div>
+                <% if (trip.recommendedStay.listing) { %>
+                  <div class="d-flex gap-2">
+                    <a href="/listings/<%= trip.recommendedStay.listing._id || trip.recommendedStay.listing %>" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                      View Listing
+                    </a>
+                    <a href="/listings/<%= trip.recommendedStay.listing._id || trip.recommendedStay.listing %>/book" class="btn btn-sm btn-dark rounded-pill px-3">
+                      Book Stay
+                    </a>
+                  </div>
+                <% } else { %>
+                  <a href="/listings?search=<%= trip.destination %>" class="btn btn-sm btn-dark rounded-pill px-3">
+                    View Matching Stays
+                  </a>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- ── DAILY ITINERARY SECTION (DAY BY DAY) ── -->
+      <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+          <div>
+            <h4 class="fw-bold mb-1"><i class="fa-solid fa-calendar-days text-danger me-2"></i>Daily Itinerary</h4>
+            <p class="text-muted small mb-0">Interactive schedule. Click an activity to pinpoint it on the map.</p>
+          </div>
+          <% if (canEdit) { %>
+            <button class="btn btn-outline-dark rounded-pill px-3 btn-sm" data-bs-toggle="modal" data-bs-target="#addActivityModal">
+              <i class="fa-solid fa-plus me-1"></i> Add Activity
+            </button>
+          <% } %>
+        </div>
+
+        <!-- Days Accordion -->
+        <div class="accordion border-0" id="itineraryAccordion">
+          <% for (let dayObj of trip.itinerary) { %>
+            <div class="accordion-item border rounded-4 mb-3 overflow-hidden shadow-sm" id="day-<%= dayObj.day %>">
+              <h2 class="accordion-header">
+                <button class="accordion-button <%= dayObj.day === 1 ? '' : 'collapsed' %> bg-white fw-bold py-3" type="button" data-bs-toggle="collapse" data-bs-target="#dayCollapse<%= dayObj.day %>">
+                  <span class="badge bg-dark rounded-pill me-2 px-3 py-1">Day <%= dayObj.day %></span>
+                  <span class="text-dark"><%= dayObj.theme || ('Day ' + dayObj.day) %></span>
+                  <span class="text-muted small ms-auto me-3">(<%= dayObj.activities ? dayObj.activities.length : 0 %> activities)</span>
+                </button>
+              </h2>
+              <div id="dayCollapse<%= dayObj.day %>" class="accordion-collapse collapse <%= dayObj.day === 1 ? 'show' : '' %>" data-bs-parent="#itineraryAccordion">
+                <div class="accordion-body p-3 bg-light">
+                  <% if (!dayObj.activities || dayObj.activities.length === 0) { %>
+                    <p class="text-muted small mb-0">No activities scheduled yet for this day. Click "Add Activity" to plan your time!</p>
+                  <% } else { %>
+                    <div class="d-flex flex-column gap-3">
+                      <% for (let act of dayObj.activities) { %>
+                        <% const actCoords = (act.coordinates && act.coordinates.length === 2) ? act.coordinates : null; %>
+                        <div class="card border rounded-4 p-3 bg-white activity-card shadow-xs" id="act-<%= act._id %>">
+                          <div class="d-flex align-items-start justify-content-between gap-2">
+
+                            <!-- Left Content -->
+                            <div class="d-flex align-items-start gap-3">
+                              <!-- Category Icon -->
+                              <div class="rounded-circle d-flex align-items-center justify-content-center text-white flex-shrink-0 mt-1"
+                                   style="width: 36px; height: 36px; background: <%= act.category === 'stay' ? '#d9552f' : (act.category === 'food' ? '#ff9900' : (act.category === 'relaxation' ? '#20c997' : '#008489')) %>;">
+                                <% if (act.category === 'stay') { %>
+                                  <i class="fa-solid fa-hotel" style="font-size: 0.85rem;"></i>
+                                <% } else if (act.category === 'food') { %>
+                                  <i class="fa-solid fa-utensils" style="font-size: 0.85rem;"></i>
+                                <% } else if (act.category === 'relaxation') { %>
+                                  <i class="fa-solid fa-umbrella-beach" style="font-size: 0.85rem;"></i>
+                                <% } else if (act.category === 'attraction') { %>
+                                  <i class="fa-solid fa-landmark" style="font-size: 0.85rem;"></i>
+                                <% } else if (act.category === 'transport') { %>
+                                  <i class="fa-solid fa-car" style="font-size: 0.85rem;"></i>
+                                <% } else { %>
+                                  <i class="fa-solid fa-ticket" style="font-size: 0.85rem;"></i>
+                                <% } %>
+                              </div>
+
+                              <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                  <span class="badge bg-light text-dark border px-2 py-1 fw-bold" style="font-size: 0.75rem;">
+                                    <%= act.time || '10:00' %>
+                                  </span>
+                                  <h6 class="fw-bold mb-0 text-dark"><%= act.title %></h6>
+                                  <span class="badge text-bg-light border text-uppercase" style="font-size: 0.65rem;">
+                                    <%= act.category %>
+                                  </span>
+                                  <% if (act.experience) { %>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size: 0.65rem;">
+                                      Verified Experience
+                                    </span>
+                                  <% } %>
+                                </div>
+
+                                <% if (act.description) { %>
+                                  <p class="text-muted small mb-1"><%= act.description %></p>
+                                <% } %>
+
+                                <% if (act.location) { %>
+                                  <div class="small text-muted mb-1">
+                                    <i class="fa-solid fa-location-dot text-danger me-1"></i><%= act.location %>
+                                    <% if (actCoords) { %>
+                                      <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 ms-2 small"
+                                              onclick="focusMapMarker(<%= actCoords[0] %>, <%= actCoords[1] %>, '<%= act._id %>')">
+                                        <i class="fa-solid fa-map-pin me-1"></i>Focus on Map
+                                      </button>
+                                    <% } %>
+                                  </div>
+                                <% } %>
+
+                                <% if (act.notes) { %>
+                                  <div class="small text-info"><i class="fa-regular fa-lightbulb me-1"></i>Tip: <%= act.notes %></div>
+                                <% } %>
+
+                                <!-- Linked Real Experience / Listing Actions -->
+                                <div class="d-flex gap-2 flex-wrap mt-2">
+                                  <% if (act.listing && act.listing._id) { %>
+                                    <a href="/listings/<%= act.listing._id %>" class="btn btn-sm btn-outline-dark rounded-pill px-3 py-0" style="font-size: 0.78rem;">
+                                      <i class="fa-solid fa-house-chimney me-1"></i> View Listing
+                                    </a>
+                                  <% } %>
+                                  <% if (act.experience && act.experience._id) { %>
+                                    <a href="/experiences/<%= act.experience._id %>" class="btn btn-sm btn-outline-dark rounded-pill px-3 py-0" style="font-size: 0.78rem;">
+                                      <i class="fa-solid fa-ticket me-1"></i> View Experience
+                                    </a>
+                                    <a href="/experiences/<%= act.experience._id %>/book" class="btn btn-sm btn-dark rounded-pill px-3 py-0" style="font-size: 0.78rem;">
+                                      Book Experience
+                                    </a>
+                                  <% } %>
+                                </div>
+
+                                <!-- Activity Level Collaboration: Votes 👍 & Comments 💬 -->
+                                <div class="d-flex align-items-center gap-3 mt-3 pt-2 border-top">
+                                  <!-- Vote Button -->
+                                  <% const hasVotedAct = currUser && act.votes && act.votes.some(v => (v._id ? v._id.equals(currUser._id) : v.equals(currUser._id))); %>
+                                  <% const voteCount = act.votes ? act.votes.length : 0; %>
+                                  <% if (currUser) { %>
+                                    <form action="/trips/plan/<%= trip._id %>/activity/<%= act._id %>/vote" method="POST" class="d-inline">
+                                      <button type="submit" class="btn btn-sm <%= hasVotedAct ? 'btn-danger' : 'btn-outline-secondary' %> rounded-pill py-0 px-2" style="font-size: 0.75rem;">
+                                        👍 <%= voteCount %> <%= voteCount === 1 ? 'Vote' : 'Votes' %>
+                                      </button>
+                                    </form>
+                                  <% } else { %>
+                                    <span class="small text-muted">👍 <%= voteCount %> <%= voteCount === 1 ? 'Vote' : 'Votes' %></span>
+                                  <% } %>
+
+                                  <!-- Comment Toggle -->
+                                  <button type="button" class="btn btn-sm btn-light border rounded-pill py-0 px-2 small text-muted"
+                                          data-bs-toggle="collapse" data-bs-target="#actCommentCol-<%= act._id %>" style="font-size: 0.75rem;">
+                                    💬 <%= act.comments ? act.comments.length : 0 %> Comments
+                                  </button>
+                                </div>
+
+                                <!-- Collapsible Activity Comments Thread -->
+                                <div class="collapse mt-2" id="actCommentCol-<%= act._id %>">
+                                  <div class="p-2 rounded-3 bg-light">
+                                    <% if (act.comments && act.comments.length > 0) { %>
+                                      <div class="d-flex flex-column gap-1 mb-2">
+                                        <% for (let c of act.comments) { %>
+                                          <div class="small bg-white p-2 rounded border">
+                                            <strong><%= c.user ? c.user.username : 'Crew Member' %>:</strong> <%= c.text %>
+                                          </div>
+                                        <% } %>
+                                      </div>
+                                    <% } else { %>
+                                      <div class="text-muted small mb-2">No comments yet.</div>
+                                    <% } %>
+
+                                    <% if (currUser) { %>
+                                      <form action="/trips/plan/<%= trip._id %>/activity/<%= act._id %>/comment" method="POST" class="d-flex gap-1">
+                                        <input type="text" name="text" placeholder="Add comment..." class="form-control form-control-sm rounded-pill" required>
+                                        <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">Post</button>
+                                      </form>
+                                    <% } %>
+                                  </div>
+                                </div>
+
+                              </div>
+                            </div>
+
+                            <!-- Right Content: Estimated Cost & Delete -->
+                            <div class="d-flex flex-column align-items-end flex-shrink-0">
+                              <% if (act.cost > 0) { %>
+                                <span class="small fw-bold text-dark">₹<%= act.cost.toLocaleString("en-IN") %></span>
+                                <span class="text-muted" style="font-size: 0.65rem;">Estimated cost</span>
+                              <% } else { %>
+                                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-0" style="font-size: 0.7rem;">Free</span>
+                              <% } %>
+
+                              <% if (canEdit) { %>
+                                <form action="/trips/plan/<%= trip._id %>/activity/<%= act._id %>/delete" method="POST"
+                                      onsubmit="return confirm('Remove this activity from Day <%= dayObj.day %>?');" class="mt-2">
+                                  <button type="submit" class="btn btn-sm text-danger border-0 bg-transparent p-0" title="Delete activity">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                  </button>
+                                </form>
+                              <% } %>
+                            </div>
+
+                          </div>
+                        </div>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- ── GROUP PLANNING & DISCUSSION (SECTION 14 & 15) ── -->
+      <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white" id="group-section">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <h5 class="fw-bold mb-1"><i class="fa-solid fa-users text-primary me-2"></i>Travel Crew & Discussion</h5>
+            <p class="text-muted small mb-0">Collaborate with fellow travelers on this trip.</p>
+          </div>
+          <% if (canEdit) { %>
+            <button class="btn btn-sm btn-outline-dark rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#inviteModal">
+              + Invite
+            </button>
+          <% } %>
+        </div>
+
+        <!-- Members Pills -->
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          <% for (let m of trip.members) { %>
+            <div class="badge bg-light text-dark border p-2 rounded-pill d-flex align-items-center gap-2">
+              <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                   style="width: 22px; height: 22px; background: var(--primary-gradient); font-size: 0.7rem;">
+                <%= m.user ? m.user.username.charAt(0).toUpperCase() : 'U' %>
+              </div>
+              <span><%= m.user ? m.user.username : 'User' %></span>
+              <span class="badge <%= m.role === 'owner' ? 'bg-danger' : (m.role === 'editor' ? 'bg-dark' : 'bg-secondary') %> rounded-pill px-2 py-0" style="font-size: 0.65rem;">
+                <%= m.role %>
+              </span>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Discussion Board / Comments -->
+        <div class="pt-2 border-top" id="comments-section">
+          <h6 class="fw-bold small mb-2">Crew Chat (<%= trip.comments ? trip.comments.length : 0 %>)</h6>
+          <div class="overflow-auto mb-2 pe-1" style="max-height: 180px;">
+            <% if (trip.comments && trip.comments.length > 0) { %>
+              <% for (let c of trip.comments) { %>
+                <div class="p-2 rounded-3 bg-light mb-2 small">
+                  <strong><%= c.user ? c.user.username : 'Crew Member' %>:</strong> <%= c.text %>
+                </div>
+              <% } %>
+            <% } else { %>
+              <div class="text-muted small">No crew messages yet. Start discussing activities!</div>
+            <% } %>
+          </div>
+          <% if (currUser) { %>
+            <form action="/trips/plan/<%= trip._id %>/comments" method="POST" class="d-flex gap-2">
+              <input type="text" name="text" placeholder="Share thoughts with the crew..." class="form-control form-control-sm rounded-pill" required>
+              <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">Send</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT COLUMN: INTERACTIVE MAP & SMART BUDGET (STICKY ON DESKTOP) ── -->
+    <div class="col-lg-5 order-2 order-lg-2">
+      <div class="map-sticky-container">
+
+        <!-- ── INTERACTIVE MAPBOX MAP (SECTION 7 & 8) ── -->
+        <div class="card border rounded-4 overflow-hidden shadow-sm mb-4 bg-white">
+          <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="fw-bold mb-0">
+              <i class="fa-solid fa-map-location-dot text-danger me-2"></i>Interactive Trip Map
+            </h6>
+            <span class="badge bg-light text-muted border small"><%= trip.destination %></span>
+          </div>
+          <div id="tripMap" style="height: 360px; width: 100%;"></div>
+          <div class="p-2 bg-light border-top d-flex gap-2 justify-content-around small text-muted">
+            <span><i class="fa-solid fa-circle text-danger me-1"></i> Stay</span>
+            <span><i class="fa-solid fa-circle text-warning me-1"></i> Food</span>
+            <span><i class="fa-solid fa-circle text-info me-1"></i> Activity</span>
+            <span><i class="fa-solid fa-circle text-success me-1"></i> Relaxation</span>
+          </div>
+        </div>
+
+        <!-- ── SMART BUDGET PANEL (SECTION 10 & 11) ── -->
+        <div class="card border rounded-4 p-4 shadow-sm mb-4 bg-white" id="budget-section">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">
+                <i class="fa-solid fa-wallet text-success me-2"></i>Trip Budget
+              </h5>
+              <div class="text-muted small">Estimated costs vs Target Budget</div>
+            </div>
+            <% if (canEdit) { %>
+              <button class="btn btn-sm btn-outline-dark rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#editBudgetCollapse">
+                Adjust
+              </button>
+            <% } %>
+          </div>
+
+          <!-- OVER BUDGET WARNING (SECTION 11) -->
+          <% if (remaining < 0) { %>
+            <div class="alert alert-danger rounded-4 border-0 mb-3 p-3">
+              <div class="d-flex align-items-start gap-2">
+                <i class="fa-solid fa-triangle-exclamation fs-5 text-danger mt-1"></i>
+                <div class="flex-grow-1">
+                  <div class="fw-bold">Your estimated trip cost is above your budget.</div>
+                  <div class="small mt-1">
+                    Budget: <strong>₹<%= trip.budget.total.toLocaleString("en-IN") %></strong> • 
+                    Estimated: <strong>₹<%= estimatedTotal.toLocaleString("en-IN") %></strong> • 
+                    Over budget: <strong class="text-danger">₹<%= Math.abs(remaining).toLocaleString("en-IN") %></strong>
+                  </div>
+                  <% if (canEdit) { %>
+                    <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 mt-2 fw-semibold"
+                            onclick="setModifyPrompt('Reduce total expenses to stay within budget of ₹<%= trip.budget.total %>'); document.getElementById('modifyTripForm').scrollIntoView({ behavior: 'smooth' });">
+                      ⚡ Ask AI to Reduce Cost
+                    </button>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Budget Breakdown Table / Summary -->
+          <% const bd = trip.budget.breakdown || {}; %>
+          <div class="list-group list-group-flush small mb-3">
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent">
+              <span>🏡 Accommodation (Estimated)</span>
+              <strong>₹<%= (bd.accommodation || 0).toLocaleString("en-IN") %></strong>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent">
+              <span>🍽️ Food & Dining (Estimated)</span>
+              <strong>₹<%= (bd.food || 0).toLocaleString("en-IN") %></strong>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent">
+              <span>🎟️ Activities & Sights (Estimated)</span>
+              <strong>₹<%= (bd.activities || 0).toLocaleString("en-IN") %></strong>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent">
+              <span>🚗 Transport (Estimated)</span>
+              <strong>₹<%= (bd.transport || 0).toLocaleString("en-IN") %></strong>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent">
+              <span>🛍️ Other / Contingency</span>
+              <strong>₹<%= (bd.miscellaneous || 0).toLocaleString("en-IN") %></strong>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent border-top fw-bold fs-6">
+              <span>Estimated Total</span>
+              <span class="text-primary">₹<%= estimatedTotal.toLocaleString("en-IN") %></span>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent">
+              <span>Target Budget</span>
+              <strong>₹<%= trip.budget.total.toLocaleString("en-IN") %></strong>
+            </div>
+            <div class="list-group-item px-0 py-2 d-flex justify-content-between bg-transparent fw-bold <%= remaining >= 0 ? 'text-success' : 'text-danger' %>">
+              <span><%= remaining >= 0 ? 'Remaining' : 'Over Budget' %></span>
+              <span>₹<%= Math.abs(remaining).toLocaleString("en-IN") %></span>
+            </div>
+          </div>
+
+          <div class="p-2 bg-light rounded-3 text-center small text-muted">
+            <span>Per Person: <strong>₹<%= perPerson.toLocaleString("en-IN") %></strong></span> • 
+            <span>Per Day: <strong>₹<%= perDay.toLocaleString("en-IN") %></strong></span>
+          </div>
+
+          <!-- Collapsible Adjust Budget Form -->
+          <% if (canEdit) { %>
+            <div class="collapse mt-3 pt-3 border-top" id="editBudgetCollapse">
+              <form action="/trips/plan/<%= trip._id %>/budget" method="POST">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Total Budget</label>
+                    <input type="number" name="total" value="<%= trip.budget.total %>" class="form-control form-control-sm rounded-3">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Accommodation</label>
+                    <input type="number" name="accommodation" value="<%= bd.accommodation || 0 %>" class="form-control form-control-sm rounded-3">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Food</label>
+                    <input type="number" name="food" value="<%= bd.food || 0 %>" class="form-control form-control-sm rounded-3">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Activities</label>
+                    <input type="number" name="activities" value="<%= bd.activities || 0 %>" class="form-control form-control-sm rounded-3">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Transport</label>
+                    <input type="number" name="transport" value="<%= bd.transport || 0 %>" class="form-control form-control-sm rounded-3">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold">Miscellaneous</label>
+                    <input type="number" name="miscellaneous" value="<%= bd.miscellaneous || 0 %>" class="form-control form-control-sm rounded-3">
+                  </div>
+                  <div class="col-12 text-end mt-2">
+                    <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">Save Budget</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          <% } %>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── MODALS ── -->
+
+<!-- 1. ADD ACTIVITY MODAL -->
+<% if (canEdit) { %>
+  <div class="modal fade" id="addActivityModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0">
+          <h5 class="modal-title fw-bold">Add Activity to Itinerary</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form action="/trips/plan/<%= trip._id %>/activity" method="POST">
+          <div class="modal-body py-2">
+            <div class="row g-2 mb-3">
+              <div class="col-4">
+                <label class="form-label small fw-bold">Day</label>
+                <select name="day" class="form-select rounded-3">
+                  <% for (let d of trip.itinerary) { %>
+                    <option value="<%= d.day %>">Day <%= d.day %></option>
+                  <% } %>
+                </select>
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-bold">Time</label>
+                <input type="text" name="time" placeholder="14:00" value="14:00" class="form-control rounded-3">
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-bold">Category</label>
+                <select name="category" class="form-select rounded-3">
+                  <option value="activity" selected>Activity</option>
+                  <option value="food">Food</option>
+                  <option value="attraction">Attraction</option>
+                  <option value="relaxation">Relaxation</option>
+                  <option value="transport">Transport</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Activity Name <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control rounded-3" placeholder="e.g. Scuba diving at Grand Island" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-bold">Location</label>
+                <input type="text" name="location" placeholder="Place name in <%= trip.destination %>" class="form-control rounded-3">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold">Estimated Cost (₹)</label>
+                <input type="number" name="cost" placeholder="0" class="form-control rounded-3">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Notes / Insider Tip</label>
+              <textarea name="notes" class="form-control rounded-3" rows="2" placeholder="Pre-book ticket online..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0">
+            <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-dark rounded-pill px-4">Add to Day</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<!-- 2. INVITE CREW MODAL -->
+<% if (canEdit) { %>
+  <div class="modal fade" id="inviteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header border-bottom-0">
+          <h5 class="modal-title fw-bold">Invite Travel Crew</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form action="/trips/plan/<%= trip._id %>/members" method="POST">
+          <div class="modal-body py-2">
+            <p class="text-muted small">Collaborate in real time! Collaborators can view itineraries, suggest spots, vote on activities, and chat.</p>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Username or Email</label>
+              <input type="text" name="identifier" class="form-control rounded-3" placeholder="e.g. test_wanderer or friend@gmail.com" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Permission Role</label>
+              <select name="role" class="form-select rounded-3">
+                <option value="editor" selected>Editor (Can edit itinerary & budget)</option>
+                <option value="viewer">Viewer (Can view, vote, and chat only)</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0">
+            <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-dark rounded-pill px-4">Send Invite</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<!-- ── CLIENT SIDE DATA & MAPBOX CONTROLLER SCRIPT (SECTIONS 7 & 8) ── -->
+<script>
+  const mapToken = "<%= mapToken %>";
+  const tripDestination = "<%= trip.destination %>";
+  const rawTripData = <%- JSON.stringify(trip) %>;
+
+  function setModifyPrompt(text) {
+    const input = document.getElementById('modifyPromptInput');
+    if (input) {
+      input.value = text;
+      input.focus();
+    }
+  }
+
+  // Handle Modify Form Loading Spinner
+  const modForm = document.getElementById('modifyTripForm');
+  if (modForm) {
+    modForm.addEventListener('submit', () => {
+      const btn = document.getElementById('modifySubmitBtn');
+      const text = document.getElementById('modifyBtnText');
+      const spinner = document.getElementById('modifySpinner');
+      if (btn && text && spinner) {
+        text.textContent = 'Updating with AI...';
+        spinner.classList.remove('d-none');
+        btn.disabled = true;
+      }
+    });
+  }
+
+  let tripMap = null;
+  const markerRegistry = {};
+
+  function focusMapMarker(lng, lat, actId) {
+    if (tripMap && lng && lat) {
+      tripMap.flyTo({
+        center: [lng, lat],
+        zoom: 14,
+        essential: true
+      });
+
+      if (markerRegistry[actId]) {
+        markerRegistry[actId].togglePopup();
+      }
+    }
+  }
+
+  function highlightActivityCard(actId) {
+    const el = document.getElementById('act-' + actId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('activity-highlight');
+      setTimeout(() => {
+        el.classList.remove('activity-highlight');
+      }, 3000);
+    }
+  }
+
+  // Initialize Mapbox with all itinerary markers
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!mapToken || !document.getElementById('tripMap')) return;
+
+    mapboxgl.accessToken = mapToken;
+
+    // Collect all coordinates
+    const allCoords = [];
+    const itinerary = rawTripData.itinerary || [];
+
+    itinerary.forEach(day => {
+      (day.activities || []).forEach(act => {
+        if (act.coordinates && act.coordinates.length === 2 && !isNaN(act.coordinates[0])) {
+          allCoords.push({
+            coords: act.coordinates,
+            id: act._id,
+            title: act.title,
+            time: act.time,
+            category: act.category,
+            cost: act.cost,
+            location: act.location,
+            listingId: act.listing ? (act.listing._id || act.listing) : null,
+            experienceId: act.experience ? (act.experience._id || act.experience) : null
+          });
+        }
+      });
+    });
+
+    if (allCoords.length === 0) {
+      document.getElementById('tripMap').innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 bg-light text-muted rounded-4 p-4"><i class="fa-solid fa-map-location-dot me-2"></i>No map locations added to this trip yet.</div>';
+      return;
+    }
+
+    const defaultCoords = allCoords[0].coords;
+
+    tripMap = new mapboxgl.Map({
+      container: 'tripMap',
+      style: 'mapbox://styles/mapbox/streets-v12',
+      center: defaultCoords,
+      zoom: 11
+    });
+
+    tripMap.addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+    const bounds = new mapboxgl.LngLatBounds();
+
+    allCoords.forEach((item, idx) => {
+      bounds.extend(item.coords);
+
+      let markerColor = '#008489';
+      if (item.category === 'stay') markerColor = '#d9552f';
+      else if (item.category === 'food') markerColor = '#ff9900';
+      else if (item.category === 'relaxation') markerColor = '#20c997';
+      else if (item.category === 'attraction') markerColor = '#6f42c1';
+
+      // Popup Content
+      let popupHtml = `
+        <div style="min-width: 170px; font-family: inherit;">
+          <div style="font-size: 0.7rem; color: #666; text-transform: uppercase; font-weight: bold;">
+            ${item.time || 'Activity'} • ${item.category}
+          </div>
+          <div style="font-weight: bold; margin: 2px 0; color: #111;">${item.title}</div>
+          ${item.location ? `<div style="font-size: 0.75rem; color: #888;">${item.location}</div>` : ''}
+          <div style="margin-top: 4px; font-weight: bold; font-size: 0.85rem; color: #d9552f;">
+            ${item.cost > 0 ? '₹' + Number(item.cost).toLocaleString('en-IN') : 'Free'}
+          </div>
+          ${item.listingId ? `<a href="/listings/${item.listingId}" class="btn btn-sm btn-dark w-100 mt-2 py-0" style="font-size: 0.75rem;">View Listing</a>` : ''}
+          ${item.experienceId ? `<a href="/experiences/${item.experienceId}" class="btn btn-sm btn-dark w-100 mt-2 py-0" style="font-size: 0.75rem;">View Experience</a>` : ''}
+          <button class="btn btn-sm btn-light border w-100 mt-1 py-0" style="font-size: 0.72rem;" onclick="highlightActivityCard('${item.id}')">
+            Show in Itinerary
+          </button>
+        </div>
+      `;
+
+      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(popupHtml);
+
+      // Marker element
+      const marker = new mapboxgl.Marker({ color: markerColor })
+        .setLngLat(item.coords)
+        .setPopup(popup)
+        .addTo(tripMap);
+
+      // Store in registry for bidirectional interaction
+      if (item.id) {
+        markerRegistry[item.id] = marker;
+      }
+
+      // Marker click also highlights activity in itinerary
+      marker.getElement().addEventListener('click', () => {
+        highlightActivityCard(item.id);
+      });
+    });
+
+    if (allCoords.length > 1) {
+      tripMap.fitBounds(bounds, { padding: 40, maxZoom: 14 });
+    }
+  });
+</script>

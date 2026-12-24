@@ -1,0 +1,99 @@
+<% layout("layouts/boilerplate") %>
+
+<%
+  const _dests = Array.isArray(popularDestinations) ? popularDestinations : [];
+%>
+
+<!-- PAGE HEADER -->
+<section class="page-head pb-2">
+  <div class="container">
+    <nav class="breadcrumb-lite" aria-label="Breadcrumb">
+      <a href="/">Home</a> <i class="fa-solid fa-chevron-right"></i>
+      <span>Destinations</span>
+    </nav>
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <span class="eyebrow">The Wanderlust atlas</span>
+        <h1>Places that stay with you <span class="italic-accent">long after</span> checkout.</h1>
+        <p class="mt-3" style="max-width: 600px;">
+          From sun-washed Goan beaches to Himalayan pine valleys and Renaissance piazzas — start with a destination, then let us help you find the stay and shape the days around it.
+        </p>
+      </div>
+      <div class="col-lg-4">
+        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+          <a href="/listings" class="btn-primary-wander"><i class="fa-solid fa-house-chimney"></i> Browse all stays</a>
+          <a href="/ai-planner" class="btn-secondary-wander"><i class="fa-solid fa-wand-magic-sparkles"></i> Plan with AI</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESTINATION CARDS -->
+<section class="pb-5">
+  <div class="container">
+    <% if (_dests.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="fa-solid fa-earth-americas"></i></div>
+        <h4>Destinations are being mapped</h4>
+        <p class="text-muted mb-4">Explore all stays while our destination guide is refreshed.</p>
+        <a href="/listings" class="btn btn-dark">Explore stays</a>
+      </div>
+    <% } else { %>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-lg-4">
+        <% _dests.forEach(function(dest, i) { %>
+          <div class="col" data-reveal>
+            <article class="dest-guide-card h-100">
+              <a href="/listings?search=<%= encodeURIComponent(dest.name) %>" class="dest-guide-media" aria-label="Browse stays in <%= dest.name %>">
+                <img src="<%= dest.image %>" alt="<%= dest.name %>, <%= dest.country %>" loading="lazy">
+                <span class="dest-card-count"><%= dest.count %> stay<%= dest.count === 1 ? '' : 's' %></span>
+                <span class="dest-guide-country"><%= dest.country %></span>
+              </a>
+              <div class="dest-guide-body">
+                <div class="d-flex align-items-start justify-content-between gap-2">
+                  <h3 class="mb-1"><%= dest.name %></h3>
+                  <span class="dest-guide-index"><%= String(i + 1).padStart(2, '0') %></span>
+                </div>
+                <p class="dest-guide-tag"><%= dest.tagline %></p>
+                <div class="dest-guide-actions">
+                  <a href="/listings?search=<%= encodeURIComponent(dest.name) %>" class="btn btn-dark btn-sm">
+                    <i class="fa-solid fa-house-chimney"></i> Browse stays
+                  </a>
+                  <a href="/ai-planner?preset=<%= encodeURIComponent(dest.name) %>" class="btn btn-outline-danger btn-sm" title="Plan a trip to <%= dest.name %> with AI">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI plan
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="pb-5">
+  <div class="container">
+    <div class="promo-dark" data-reveal>
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-8">
+          <span class="eyebrow eyebrow--light">Can't pick just one?</span>
+          <h2 class="mb-3" style="font-weight: 540;">Tell us your dates, budget and mood — we'll design the route.</h2>
+          <p class="mb-4" style="max-width: 560px;">
+            The AI Trip Planner turns a blank page into a day-by-day itinerary built around real stays, local experiences and a transparent budget.
+          </p>
+          <a href="/ai-planner" class="btn-primary-wander btn-lg"><i class="fa-solid fa-wand-magic-sparkles"></i> Build my itinerary</a>
+        </div>
+        <div class="col-lg-4">
+          <div class="promo-stats">
+            <div class="promo-stat"><strong>Stays</strong><span>Verified homes &amp; villas</span></div>
+            <div class="promo-stat"><strong>Local</strong><span>Hosted experiences</span></div>
+            <div class="promo-stat"><strong>AI ✨</strong><span>Day-by-day plans</span></div>
+            <div class="promo-stat"><strong>Group</strong><span>Vote &amp; plan together</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
