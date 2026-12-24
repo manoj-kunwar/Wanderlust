@@ -35,7 +35,63 @@ const profileRouter = require("./routes/profile.js");
 const adminRouter = require("./routes/admin.js");
 
 // DB URL
-const dbUrl = process.env.ATLASDB_URL || "mongodb://127.0.0.1:27017/wanderlust";
+const DEFAULT_DB_NAME = "wanderlust";
+
+/**
+ * Normalize common Atlas connection-string paste errors, e.g.
+ *   ...mongodb.net/retryWrites=true&w=majority      (missing db name and "?")
+ *   ...mongodb.net/?retryWrites=true&w=majority     (missing db name)
+ *   ...mongodb.net/wanderlust/retryWrites=true...   (missing "?")
+ * Never logs the URL because it contains credentials.
+ */
+function normalizeDbUrl(input) {
+  const raw = String(input || "").trim();
+  if (!raw) return { url: `mongodb://127.0.0.1:27017/${DEFAULT_DB_NAME}`, normalized: false, dbName: DEFAULT_DB_NAME };
+
+  // Host-only URL with no trailing slash or database.
+  if (/^mongodb(?:\+srv)?:\/\/[^/]+$/.test(raw)) {
+    return { url: `${raw}/${DEFAULT_DB_NAME}`, normalized: true, dbName: DEFAULT_DB_NAME };
+  }
+
+  const match = raw.match(/^(mongodb(?:\+srv)?:\/\/[^/]+\/)(.*)$/);
+  if (!match) return { url: raw, normalized: false, dbName: null };
+
+  const prefix = match[1];
+  const rest = match[2];
+  const qIndex = rest.indexOf("?");
+  let pathPart = qIndex >= 0 ? rest.slice(0, qIndex) : rest;
+  let query = qIndex >= 0 ? rest.slice(qIndex) : "";
+  pathPart = pathPart.replace(/\/+$/, "");
+
+  let dbName = "";
+  if (pathPart.includes("/")) {
+    const [first, ...tail] = pathPart.split("/");
+    const tailStr = tail.join("/");
+    if (!query && tailStr.includes("=")) {
+      dbName = first;
+      query = `?${tailStr}`;
+    } else {
+      dbName = pathPart;
+    }
+  } else if (!query && pathPart.includes("=")) {
+    // Query options were pasted into the database-name slot: retryWrites=true&w=majority
+    query = `?${pathPart}`;
+  } else {
+    dbName = pathPart;
+  }
+
+  if (!dbName) dbName = DEFAULT_DB_NAME;
+
+  const rebuilt = `${prefix}${dbName}${query}`;
+  return { url: rebuilt, normalized: rebuilt !== raw, dbName };
+}
+
+const rawDbUrl = process.env.ATLASDB_URL || `mongodb://127.0.0.1:27017/${DEFAULT_DB_NAME}`;
+const normalizedDb = normalizeDbUrl(rawDbUrl);
+const dbUrl = normalizedDb.url;
+if (normalizedDb.normalized) {
+  console.log(`ATLASDB_URL was malformed (missing database name or '?' separator); using database "${normalizedDb.dbName}". Fix the Render environment variable to remove this warning.`);
+}
 
 // Connect DB
 let dbErrorInfo = null;
