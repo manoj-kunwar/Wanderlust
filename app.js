@@ -120,28 +120,14 @@ app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "/public")));
 
 // Health check (Render / uptime monitors). Reports connection state only — never secrets.
-app.get("/healthz", async (req, res) => {
+app.get("/healthz", (req, res) => {
   const states = ["disconnected", "connected", "connecting", "disconnecting"];
   const database = states[mongoose.connection.readyState] || "unknown";
   const healthy = database === "connected";
-  const payload = { status: healthy ? "ok" : "degraded", database };
-
-  if (req.query.details === "1" && healthy) {
-    payload.databaseName = mongoose.connection.name;
-    payload.clusterHost = mongoose.connection.host;
-    try {
-      const [listings, users, experiences] = await Promise.all([
-        require("./models/listing").countDocuments(),
-        require("./models/user").countDocuments(),
-        require("./models/experience").countDocuments(),
-      ]);
-      payload.data = { listings, users, experiences };
-    } catch (e) {
-      payload.data = { error: true };
-    }
-  }
-
-  res.status(healthy ? 200 : 503).json(payload);
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? "ok" : "degraded",
+    database,
+  });
 });
 
 // Session store
