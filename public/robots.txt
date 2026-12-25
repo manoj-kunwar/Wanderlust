@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /host/
+Disallow: /admin/
+Disallow: /wishlists/
+Disallow: /messages/
+Disallow: /notifications/
+Disallow: /profile
+Disallow: /trips/
+Disallow: /bookings/
+Disallow: /become-host
+Disallow: /logout
